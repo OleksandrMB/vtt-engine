@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ScenesIndexRouteImport } from './routes/scenes/index'
+import { Route as ScenesSceneIdIndexRouteImport } from './routes/scenes/$sceneId/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ScenesIndexRoute = ScenesIndexRouteImport.update({
   path: '/scenes/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ScenesSceneIdIndexRoute = ScenesSceneIdIndexRouteImport.update({
+  id: '/scenes/$sceneId/',
+  path: '/scenes/$sceneId/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/scenes/': typeof ScenesIndexRoute
+  '/scenes/$sceneId/': typeof ScenesSceneIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/scenes': typeof ScenesIndexRoute
+  '/scenes/$sceneId': typeof ScenesSceneIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/scenes/': typeof ScenesIndexRoute
+  '/scenes/$sceneId/': typeof ScenesSceneIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/scenes/'
+  fullPaths: '/' | '/scenes/' | '/scenes/$sceneId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/scenes'
-  id: '__root__' | '/' | '/scenes/'
+  to: '/' | '/scenes' | '/scenes/$sceneId'
+  id: '__root__' | '/' | '/scenes/' | '/scenes/$sceneId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ScenesIndexRoute: typeof ScenesIndexRoute
+  ScenesSceneIdIndexRoute: typeof ScenesSceneIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScenesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/scenes/$sceneId/': {
+      id: '/scenes/$sceneId/'
+      path: '/scenes/$sceneId'
+      fullPath: '/scenes/$sceneId/'
+      preLoaderRoute: typeof ScenesSceneIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ScenesIndexRoute: ScenesIndexRoute,
+  ScenesSceneIdIndexRoute: ScenesSceneIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
