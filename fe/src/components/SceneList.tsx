@@ -43,7 +43,7 @@ const SceneContainer = ({ title, image }: Scene) => {
         style={{ backgroundImage: `url(${image})` }}
       />
 
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/60" />
+      <div className="absolute inset-0 bg-linear-to-b from-black/40 via-black/20 to-black/60" />
 
       <div className="absolute inset-0 bg-white/10 backdrop-blur-xs" />
 
