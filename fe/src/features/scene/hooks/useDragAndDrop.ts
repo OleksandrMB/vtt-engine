@@ -1,17 +1,22 @@
-import { useScene, type TokenData } from "@/routes/scenes/$sceneId"
 import { useState } from "react"
+import type { TokenData } from "../types"
+import { useScene } from "../store"
 
 export default function DragAndDrop(token: TokenData) {
-  const [position, setPosition] = useState(token.position)
+  const [currentMouse, setCurrentMouse] = useState({ x: 0, y: 0 })
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
+
+  const displayPosition = isDragging
+    ? { x: currentMouse.x - dragOffset.x, y: currentMouse.y - dragOffset.y }
+    : token.position
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault()
 
     e.currentTarget.setPointerCapture(e.pointerId)
-    const offsetX = e.clientX - position.x
-    const offsetY = e.clientY - position.y
+    const offsetX = e.clientX - token.position.x
+    const offsetY = e.clientY - token.position.y
     setDragOffset({ x: offsetX, y: offsetY })
     setIsDragging(true)
   }
@@ -21,7 +26,7 @@ export default function DragAndDrop(token: TokenData) {
 
     const newX = e.clientX - dragOffset.x
     const newY = e.clientY - dragOffset.y
-    setPosition({ x: newX, y: newY })
+    setCurrentMouse({ x: newX, y: newY })
   }
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -32,27 +37,31 @@ export default function DragAndDrop(token: TokenData) {
 
   const updatePositionGrid = ({ x, y }: { x: number; y: number }) => {
     const currentMode = useScene.getState().settings.mode
+    let finalPosition = { x: 0, y: 0 }
+
     if (currentMode === "free") {
-      setPosition({
+      finalPosition = {
         x: x - dragOffset.x,
         y: y - dragOffset.y,
-      })
-      return
+      }
+    } else {
+      const cellLeft = Math.floor(x / 50) * 50
+      const cellTop = Math.floor(y / 50) * 50
+      const tokenHalfSize = 20
+
+      finalPosition = {
+        x: cellLeft + 25 - tokenHalfSize,
+        y: cellTop + 25 - tokenHalfSize,
+      }
     }
 
-    const cellLeft = Math.floor(x / 50) * 50
-    const cellTop = Math.floor(y / 50) * 50
-
-    const cellCenterX = cellLeft + 25
-    const cellCenterY = cellTop + 25
-
-    const tokenHalfSize = 20
-
-    setPosition({
-      x: cellCenterX - tokenHalfSize,
-      y: cellCenterY - tokenHalfSize,
-    })
+    useScene.getState().updateTokenPosition(token.id, finalPosition)
   }
 
-  return { handlePointerDown, handlePointerMove, handlePointerUp, position }
+  return {
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+    position: displayPosition,
+  }
 }
