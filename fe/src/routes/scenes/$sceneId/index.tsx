@@ -127,6 +127,10 @@ const Token = memo(({ id }: { id: string }) => {
   const token = useTokenById(id)
   if (!token) return null
 
+  return <TokenInner token={token} />
+})
+
+const TokenInner = ({ token }: { token: TokenData }) => {
   const { handlePointerDown, handlePointerMove, handlePointerUp, position } =
     useDragAndDrop(token)
 
@@ -145,4 +149,4 @@ const Token = memo(({ id }: { id: string }) => {
       {token.name.charAt(0)}
     </div>
   )
-})
+}
