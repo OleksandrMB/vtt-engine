@@ -7,6 +7,5 @@ export interface SceneSettings {
 export interface TokenData {
   id: string
   name: string
-  shape: string
   position: { x: number; y: number }
 }

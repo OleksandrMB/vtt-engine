@@ -1,6 +1,7 @@
 {
-  "name": "fe",
+  "name": "@repo/fe",
   "version": "0.0.1",
+  "privat": "true",
   "type": "module",
   "scripts": {
     "dev": "vite",
