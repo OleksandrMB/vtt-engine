@@ -1,74 +1,37 @@
-import { Button } from "@/components/ui/button"
-import { Plus, Settings } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogClose,
-} from "./ui/dialog"
+import { Settings } from "lucide-react"
 import clsx from "clsx"
+import { useState } from "react"
+import CreateSceneDialog from "./components/CreateSceneDialog"
+import type { Scene } from "./types"
 
-type Scene = {
-  id: string
-  title: string
-  image: string
-}
-
-const SCENES: Scene[] = [
+const SCENES = [
   {
     id: "1",
-    title: "Big Ass Snow Encounter",
-    image: "src/assets/FhJllIs.jpg",
-  },
-  {
-    id: "2",
-    title: "Sewers Massacre",
-    image: "src/assets/6v5nqzllhf851.jpg",
+    title: "N",
+    image: "assets/FhJllIs.jpg",
+    gridSize: "50",
   },
 ]
 
 const SceneList = () => {
+  const [scenes, setScenes] = useState<Scene[]>(SCENES)
+
+  const createScene = (scene: Scene) => {
+    setScenes((prev) => {
+      return [...prev, scene]
+    })
+  }
+
   return (
     <>
       <div className="min-h-screen px-6 pt-10 pb-32 md:px-12 lg:px-18 xl:px-24 2xl:px-30">
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6">
-          {SCENES.map((scene) => (
+          {scenes.map((scene) => (
             <SceneContainer key={scene.id} scene={scene} />
           ))}
         </div>
       </div>
-
-      <Dialog>
-        <DialogTrigger
-          nativeButton={false}
-          render={
-            <div className="fixed right-6 bottom-5 left-6 cursor-pointer md:left-auto" />
-          }
-        >
-          <Button className="p-6 md:size-14 md:rounded-full" tabIndex={-1}>
-            <Plus className="size-5 md:size-8" />
-            <div className="md:hidden">Create a Scene</div>
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create Scene</DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <input
-              className="w-full rounded-md border p-2"
-              placeholder="Scene name"
-            />
-          </div>
-          <DialogFooter>
-            <DialogClose render={<Button type="submit">Save Changes</Button>} />
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <CreateSceneDialog onCreate={createScene} />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import SceneList from "@/components/SceneList"
+import SceneList from "@/features/scene-list/SceneList"
 import { createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/scenes/")({
@@ -6,5 +6,5 @@ export const Route = createFileRoute("/scenes/")({
 })
 
 export function ScenePage() {
-    return <SceneList />
+  return <SceneList />
 }
