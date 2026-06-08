@@ -25,6 +25,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "react-hook-form": "^7.77.0",
+    "@fastify/cors": "^11.2.0",
     "zod": "^4.4.3"
   }
 }

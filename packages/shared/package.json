@@ -1,0 +1,14 @@
+{
+  "name": "@vtt/shared",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "./schemas/index.ts",
+  "types": "./schemas/index.ts",
+  "exports": {
+    ".": "./schemas/index.ts"
+  },
+  "packageManager": "yarn@4.16.0",
+  "dependencies": {
+    "zod": "^4.4.3"
+  }
+}

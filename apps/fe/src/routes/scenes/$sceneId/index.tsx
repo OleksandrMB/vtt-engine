@@ -46,6 +46,7 @@ function Scene() {
       style={mode === "grid" ? gridStyle : undefined}
     >
       <Button onClick={toggleMode}>Toggle</Button>
+      <Button>Create token</Button>
       {tokenIds.map((id) => {
         return <Token key={id} id={id} />
       })}
