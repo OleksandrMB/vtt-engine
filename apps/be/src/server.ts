@@ -8,6 +8,7 @@ import {
   CreateSceneSchema,
   CreateTokenPayloadSchema,
   Game,
+  SceneSummary,
 } from '@vtt/shared';
 import z from 'zod';
 
@@ -27,7 +28,7 @@ const scenesStore = new Map<string, Scene>([
       id: 'scene-tavern',
       gameId: 'game-1',
       name: 'The Prancing Pony',
-      backgroundUrl: 'https://imgur.com/example-tavern',
+      backgroundUrl: '/assets/scenes-banner.png',
       dimensions: { width: 1200, height: 800 },
       gridSize: 70,
       gridOffset: { x: 0, y: 0 },
@@ -40,7 +41,7 @@ const scenesStore = new Map<string, Scene>([
       id: 'scene-cave',
       gameId: 'game-1',
       name: 'Goblin Ambush',
-      backgroundUrl: 'https://imgur.com/example-cave',
+      backgroundUrl: '/assets/scenes-banner.png',
       dimensions: { width: 2000, height: 2000 },
       gridSize: 50,
       gridOffset: { x: -12, y: 5 },
@@ -101,7 +102,19 @@ fastify.get('/api/games/:gameId/scenes', async (request, reply) => {
     return reply.status(404).send({ error: 'Game not found' });
   }
 
-  const scenes = game.sceneIds.map((sceneId) => scenesStore.get(sceneId)).filter(Boolean);
+  const fullScenes = game.sceneIds
+    .map((sceneId) => scenesStore.get(sceneId))
+    .filter((scene): scene is Scene => scene !== undefined);
+
+  const scenes: SceneSummary[] = fullScenes.map((scene) => ({
+    id: scene.id,
+    gameId: scene.gameId,
+    name: scene.name,
+    backgroundUrl: scene.backgroundUrl,
+    gridSize: scene.gridSize,
+    dimensions: scene.dimensions,
+    tokenCount: scene.tokenIds.length,
+  }));
 
   return { success: true, scenes };
 });

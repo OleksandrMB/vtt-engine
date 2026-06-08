@@ -1,10 +1,5 @@
-export type CreateSceneDialogProps = {
-  onCreate: (scene: Scene) => void
-}
+import type { CreateScenePayload } from "@vtt/shared"
 
-export type Scene = {
-  id: string
-  title: string
-  image: string
-  gridSize: string
+export type CreateSceneDialogProps = {
+  onCreate: (scene: CreateScenePayload) => void
 }

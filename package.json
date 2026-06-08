@@ -9,6 +9,7 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
+    "@tanstack/eslint-plugin-query": "^5.101.0",
     "@types/ws": "^8.18.1",
     "prettier": "^3.7.4",
     "turbo": "^2.9.16",
@@ -23,9 +24,9 @@
     "packages/*"
   ],
   "dependencies": {
+    "@fastify/cors": "^11.2.0",
     "@hookform/resolvers": "^5.4.0",
     "react-hook-form": "^7.77.0",
-    "@fastify/cors": "^11.2.0",
     "zod": "^4.4.3"
   }
 }
