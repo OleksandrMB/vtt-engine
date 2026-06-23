@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react"
 import { Plus } from "lucide-react"
-
-import { Button } from "@/components/ui/button"
 import CreateSceneDialog from "./components/CreateSceneDialog"
 import { useScenes } from "./hooks/useScenes"
 import {
@@ -11,6 +9,7 @@ import {
 } from "./components/SceneStates"
 import { SceneCard } from "./components/SceneCard"
 import { SceneToolbar } from "@/components/ui/SceneToolbar"
+import { SceneListCard } from "./components/SceneListCard"
 
 const GAME_ID = "game-1"
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
@@ -40,7 +39,12 @@ const SceneList = () => {
           onViewChange={(mode) => setViewMode(mode)}
         />
       </div>
-      <SceneGrid scenes={scenes} isLoading={isLoading} isError={isError} />
+      <SceneGrid
+        viewMode={viewMode}
+        scenes={scenes}
+        isLoading={isLoading}
+        isError={isError}
+      />
       <CreateSceneDialog
         onCreate={createScene}
         isVisible={showFloatingButton}
@@ -59,93 +63,109 @@ const SceneHeroBanner = ({
   sceneCount,
   activeCount,
   playerCount,
-}: SceneHeroBannerProps) => (
-  <div className="relative mb-8 min-h-[280px] overflow-hidden rounded-2xl border border-white/[0.06] shadow-xl">
-    {/* Background image */}
+}: SceneHeroBannerProps) => {
+  const stats = [
+    { value: sceneCount, label: "Scenes" },
+    { value: activeCount, label: "Active" },
+    { value: playerCount, label: "Players" },
+  ]
 
-    {/* Left vignette — just enough for text legibility */}
-    <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/10 to-transparent" />
+  return (
+    <div className="relative mb-8 overflow-hidden rounded-2xl border border-white/6 shadow-xl lg:min-h-70">
+      {/* overlays */}
+      <div className="absolute inset-0 bg-linear-to-r from-black/50 via-black/10 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/25 to-transparent" />
 
-    {/* Bottom fade — anchors the chips and button */}
-    <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+      {/* TEXT BLOCK */}
+      <div className="relative z-10 px-6 pt-10 pb-6 lg:absolute lg:bottom-0 lg:left-0 lg:max-w-xl lg:px-10 lg:pb-8">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="size-1.25 rounded-full bg-primary/80" />
+          <span className="text-[11px] font-semibold tracking-widest text-white/40 uppercase">
+            Campaign manager
+          </span>
+        </div>
 
-    {/* Text content — absolutely positioned bottom-left */}
-    <div className="absolute bottom-0 left-0 z-10 max-w-xl px-8 pt-10 pb-8 lg:px-10">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="size-[5px] rounded-full bg-primary/80" />
-        <span className="text-[11px] font-semibold tracking-widest text-white/40 uppercase">
-          Campaign manager
-        </span>
+        <h1 className="font-serif text-4xl font-bold tracking-tight text-white md:text-5xl">
+          Campaign Name
+        </h1>
+
+        <p className="mt-3 text-[15px] leading-relaxed text-white/50">
+          All your worlds, battlemaps, and environments.
+          <br />
+          Create, manage, and continue your legendary campaigns.
+        </p>
+
+        <button
+          className="mt-6 flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/18"
+          onClick={() =>
+            document.getElementById("floating-create-btn")?.click()
+          }
+        >
+          <Plus className="size-4" />
+          New Scene
+        </button>
       </div>
 
-      <h1 className="font-serif text-4xl font-bold tracking-tight text-white md:text-5xl">
-        Scenes
-      </h1>
-
-      <p className="mt-3 text-[15px] leading-relaxed text-white/50">
-        All your worlds, battlemaps, and environments.
-        <br />
-        Create, manage, and continue your legendary campaigns.
-      </p>
-
-      <button
-        className="mt-6 flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:bg-white/[0.18]"
-        onClick={() => document.getElementById("floating-create-btn")?.click()}
-      >
-        <Plus className="size-4" />
-        New Scene
-      </button>
+      {/* STATS (FIXED RESPONSIVE) */}
+      <div className="relative z-10 mx-6 mb-6 flex w-fit overflow-hidden rounded-xl border border-white/10 bg-white/[0.07] backdrop-blur-xl md:absolute md:right-8 md:bottom-8 md:mx-0 md:mb-0 md:w-auto">
+        {stats.map((stat, index) => (
+          <div
+            key={stat.label}
+            className={`flex flex-col items-center gap-0.5 px-6 py-3 ${
+              index !== 0 ? "border-l border-white/10" : ""
+            }`}
+          >
+            <span className="text-lg leading-none font-bold text-white">
+              {stat.value}
+            </span>
+            <span className="mt-1 text-[10px] tracking-widest text-white/35 uppercase">
+              {stat.label}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
-
-    {/* Stats chips — absolutely positioned bottom-right */}
-    <div className="absolute right-8 bottom-8 z-10 flex">
-      <BannerStatChip value={sceneCount} label="Scenes" position="first" />
-      <BannerStatChip value={activeCount} label="Active" position="middle" />
-      <BannerStatChip value={playerCount} label="Players" position="last" />
-    </div>
-  </div>
-)
-
-type BannerStatChipProps = {
-  value: number
-  label: string
-  position: "first" | "middle" | "last"
+  )
 }
-
-const CHIP_RADIUS: Record<BannerStatChipProps["position"], string> = {
-  first: "rounded-l-xl",
-  middle: "rounded-none",
-  last: "rounded-r-xl",
-}
-
-const BannerStatChip = ({ value, label, position }: BannerStatChipProps) => (
-  <div
-    className={`flex flex-col items-center gap-0.5 border border-white/[0.10] bg-white/[0.07] px-6 py-3 backdrop-blur-xl ${CHIP_RADIUS[position]}`}
-    style={{ borderLeft: position !== "first" ? "none" : undefined }}
-  >
-    <span className="text-lg leading-none font-bold text-white">{value}</span>
-    <span className="mt-1 text-[10px] tracking-widest text-white/35 uppercase">
-      {label}
-    </span>
-  </div>
-)
-
 type SceneGridProps = {
   scenes: ReturnType<typeof useScenes>["scenes"]
   isLoading: boolean
   isError: boolean
+  viewMode: "grid" | "list"
 }
 
-const SceneGrid = ({ scenes, isLoading, isError }: SceneGridProps) => (
-  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+const SceneGrid = ({
+  scenes,
+  isLoading,
+  isError,
+  viewMode,
+}: SceneGridProps) => (
+  <>
     {isLoading &&
       Array.from({ length: 6 }).map((_, i) => <SceneSkeleton key={i} />)}
+
     {isError && <SceneErrorState />}
+
     {!isLoading && !isError && scenes.length === 0 && <SceneEmptyState />}
-    {!isLoading &&
-      !isError &&
-      scenes.map((scene) => <SceneCard key={scene.id} scene={scene} />)}
-  </div>
+
+    {!isLoading && !isError && (
+      <div
+        className={
+          viewMode === "grid"
+            ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            : "flex flex-col gap-3"
+        }
+      >
+        {scenes.map((scene) =>
+          viewMode === "grid" ? (
+            <SceneCard key={scene.id} scene={scene} />
+          ) : (
+            <SceneListCard key={scene.id} scene={scene} />
+          )
+        )}
+      </div>
+    )}
+  </>
 )
 
 export default SceneList

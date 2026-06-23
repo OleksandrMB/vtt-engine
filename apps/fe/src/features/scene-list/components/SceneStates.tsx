@@ -1,11 +1,11 @@
 import { Map, AlertCircle } from "lucide-react"
 
 export const SceneSkeleton = () => (
-  <div className="h-[340px] w-full animate-pulse rounded-xl border border-border bg-muted/60" />
+  <div className="h-85 w-full animate-pulse rounded-xl border border-border bg-muted/60" />
 )
 
 export const SceneEmptyState = () => (
-  <div className="col-span-full flex min-h-[320px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card text-center shadow-sm">
+  <div className="col-span-full flex min-h-80 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-card text-center shadow-sm">
     <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary/10">
       <Map className="size-6 text-primary" />
     </div>
@@ -18,7 +18,7 @@ export const SceneEmptyState = () => (
 )
 
 export const SceneErrorState = () => (
-  <div className="col-span-full flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 text-center shadow-sm">
+  <div className="col-span-full flex min-h-80 flex-col items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/5 text-center shadow-sm">
     <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/20">
       <AlertCircle className="size-6 text-destructive" />
     </div>

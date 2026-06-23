@@ -171,7 +171,7 @@ const CreateSceneDialog = ({
             />
           </FieldGroup>
 
-          <DialogFooter>
+          <DialogFooter className="pt-6">
             <DialogClose
               render={
                 <Button type="button" variant="outline" ref={dialogCloseRef} />

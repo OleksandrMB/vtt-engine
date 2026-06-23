@@ -1,18 +1,10 @@
 import { useState } from "react"
-import {
-  Search,
-  Lock,
-  ArrowDownUp,
-  Grid,
-  List,
-  ChevronDown,
-} from "lucide-react"
+import { Search, ArrowDownUp, Grid, List, ChevronDown, X } from "lucide-react"
 
 export type ViewMode = "grid" | "list"
 export type SortOption = "last_played" | "newest" | "alphabetical"
 
 interface SceneToolbarProps {
-  // Handlers for future functionality
   onSearch?: (query: string) => void
   onFilterCampaign?: (campaignId: string | null) => void
   onSort?: (sort: SortOption) => void
@@ -21,17 +13,22 @@ interface SceneToolbarProps {
 
 export const SceneToolbar = ({
   onSearch,
-  onFilterCampaign,
   onSort,
   onViewChange,
 }: SceneToolbarProps) => {
-  // Internal state for visual feedback before wiring up parent props
   const [searchQuery, setSearchQuery] = useState("")
+  const [searchOpen, setSearchOpen] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>("grid")
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value)
     onSearch?.(e.target.value)
+  }
+
+  const handleSearchClose = () => {
+    setSearchQuery("")
+    onSearch?.("")
+    setSearchOpen(false)
   }
 
   const handleViewToggle = (mode: ViewMode) => {
@@ -40,71 +37,82 @@ export const SceneToolbar = ({
   }
 
   return (
-    <div className="flex w-full flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-2 shadow-2xl backdrop-blur-xl md:flex-row md:items-center md:justify-between">
-      {/* Search Input */}
-      <div className="relative flex flex-1 items-center md:max-w-md">
-        <Search className="absolute left-4 size-[18px] text-white/40" />
-        <input
-          type="text"
-          placeholder="Search campaigns..."
-          value={searchQuery}
-          onChange={handleSearch}
-          className="w-full rounded-xl bg-transparent py-2.5 pr-4 pl-11 text-[15px] text-white transition-colors placeholder:text-white/40 focus:bg-white/[0.03] focus:outline-none"
-        />
+    <div className="flex w-full items-center gap-2 rounded-2xl border border-white/10 bg-white/3 p-2 shadow-2xl backdrop-blur-xl md:p-3">
+      {/* Search — expands on mobile, always visible on desktop */}
+      <div
+        className={`relative transition-all duration-200 md:max-w-md md:flex-1 ${searchOpen ? "flex-1" : "shrink-0"}`}
+      >
+        {/* Mobile: icon-only trigger */}
+        {!searchOpen && (
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="flex size-9 items-center justify-center rounded-xl text-white/50 transition-all hover:bg-white/6 hover:text-white/80 md:hidden"
+          >
+            <Search className="size-4.5" />
+          </button>
+        )}
+
+        {/* Expanded input — always shown on md+, toggled on mobile */}
+        <div
+          className={`${searchOpen ? "flex" : "hidden md:flex"} items-center`}
+        >
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/40" />
+          <input
+            type="text"
+            placeholder="Search scenes..."
+            value={searchQuery}
+            onChange={handleSearch}
+            autoFocus={searchOpen}
+            className="w-full rounded-xl bg-white/5 py-2 pr-8 pl-9 text-sm text-white placeholder:text-white/30 focus:bg-white/8 focus:outline-none md:bg-transparent md:py-3 md:text-[15px]"
+          />
+          {/* Close — mobile only */}
+          <button
+            onClick={handleSearchClose}
+            className="absolute top-1/2 right-2 -translate-y-1/2 text-white/40 hover:text-white/80 md:hidden"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Filters & Toggles */}
-      <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
-        {/* Campaign Filter Dropdown */}
+      {/* Right controls — hidden when search is open on mobile */}
+      <div
+        className={`ml-auto flex items-center gap-1.5 ${searchOpen ? "hidden md:flex" : "flex"}`}
+      >
+        {/* Sort — icon-only on mobile, labeled on desktop */}
         <button
-          className="flex flex-1 items-center justify-between gap-3 rounded-xl border border-white/[0.05] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white/80 transition-all hover:bg-white/[0.08] hover:text-white md:flex-none"
-          onClick={() => console.log("Open campaign dropdown")}
-        >
-          <div className="flex items-center gap-2">
-            <Lock className="size-4 text-white/50" />
-            <span>All Campaigns</span>
-          </div>
-          <ChevronDown className="size-4 text-white/40" />
-        </button>
-
-        {/* Sort Dropdown */}
-        <button
-          className="flex flex-1 items-center justify-between gap-3 rounded-xl border border-white/[0.05] bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white/80 transition-all hover:bg-white/[0.08] hover:text-white md:flex-none"
+          className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/4 p-2 text-sm font-medium text-white/80 transition-all hover:bg-white/8 hover:text-white md:px-4 md:py-2.5"
           onClick={() => console.log("Open sort dropdown")}
         >
-          <div className="flex items-center gap-2">
-            <ArrowDownUp className="size-4 text-white/50" />
-            <span>Sort: Last Played</span>
-          </div>
-          <ChevronDown className="size-4 text-white/40" />
+          <ArrowDownUp className="size-4 text-white/50" />
+          <span className="hidden md:inline">Sort</span>
+          <ChevronDown className="hidden size-4 text-white/40 md:block" />
         </button>
 
-        {/* Vertical Divider */}
-        <div className="mx-1 hidden h-8 w-px bg-white/10 md:block" />
+        {/* Divider */}
+        <div className="h-6 w-px bg-white/10" />
 
-        {/* View Toggles */}
-        <div className="flex items-center gap-1 rounded-xl border border-white/[0.05] bg-white/[0.02] p-1">
+        {/* View toggle */}
+        <div className="flex items-center gap-0.5 rounded-xl border border-white/5 bg-white/2 p-1">
           <button
             onClick={() => handleViewToggle("grid")}
-            className={`rounded-lg p-2 transition-all ${
+            className={`rounded-lg p-1.5 transition-all md:p-2 ${
               viewMode === "grid"
                 ? "bg-violet-600 text-white shadow-md"
                 : "text-white/40 hover:bg-white/5 hover:text-white/80"
             }`}
-            aria-label="Grid view"
           >
-            <Grid className="size-[18px]" />
+            <Grid className="size-4 md:size-4.5" />
           </button>
           <button
             onClick={() => handleViewToggle("list")}
-            className={`rounded-lg p-2 transition-all ${
+            className={`rounded-lg p-1.5 transition-all md:p-2 ${
               viewMode === "list"
                 ? "bg-violet-600 text-white shadow-md"
                 : "text-white/40 hover:bg-white/5 hover:text-white/80"
             }`}
-            aria-label="List view"
           >
-            <List className="size-[18px]" />
+            <List className="size-4 md:size-4.5" />
           </button>
         </div>
       </div>
