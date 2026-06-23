@@ -24,6 +24,7 @@
     "packages/*"
   ],
   "dependencies": {
+    "@fastify/autoload": "^6.3.1",
     "@fastify/cors": "^11.2.0",
     "@hookform/resolvers": "^5.4.0",
     "ogl": "^1.0.11",

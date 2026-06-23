@@ -926,6 +926,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fastify/autoload@npm:^6.3.1":
+  version: 6.3.1
+  resolution: "@fastify/autoload@npm:6.3.1"
+  checksum: 10c0/7e45aafbdc8f884b260c8de4f3e19b024843c50908d1a6d0fd27fff2fd254651a4fa38867607e7f1cfaf3d68fcd86a5fe05a20765dae8c1c310600f3be668416
+  languageName: node
+  linkType: hard
+
 "@fastify/cors@npm:^11.2.0":
   version: 11.2.0
   resolution: "@fastify/cors@npm:11.2.0"
@@ -7844,6 +7851,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "vtt-turbo@workspace:."
   dependencies:
+    "@fastify/autoload": "npm:^6.3.1"
     "@fastify/cors": "npm:^11.2.0"
     "@hookform/resolvers": "npm:^5.4.0"
     "@tanstack/eslint-plugin-query": "npm:^5.101.0"
