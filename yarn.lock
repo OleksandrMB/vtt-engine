@@ -5901,6 +5901,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"ogl@npm:^1.0.11":
+  version: 1.0.11
+  resolution: "ogl@npm:1.0.11"
+  checksum: 10c0/93cf2195da1c06a190c30cb8664231dd2d5fb06c5120d517754e11a22ab37fcb001361f9d2163dbac9f754a2aa2beb59ba82df37f972d6a674d6ebf9a2a089b8
+  languageName: node
+  linkType: hard
+
 "on-exit-leak-free@npm:^2.1.0":
   version: 2.1.2
   resolution: "on-exit-leak-free@npm:2.1.2"
@@ -7841,6 +7848,7 @@ __metadata:
     "@hookform/resolvers": "npm:^5.4.0"
     "@tanstack/eslint-plugin-query": "npm:^5.101.0"
     "@types/ws": "npm:^8.18.1"
+    ogl: "npm:^1.0.11"
     prettier: "npm:^3.7.4"
     react-hook-form: "npm:^7.77.0"
     turbo: "npm:^2.9.16"

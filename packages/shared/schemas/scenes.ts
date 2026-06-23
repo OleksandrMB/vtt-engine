@@ -5,7 +5,7 @@ export const SceneSchema = z.object({
   id: z.string().min(1),
   gameId: z.string().min(1),
   name: z.string().min(1),
-  backgroundUrl: z.string(),
+  backgroundUrl: z.url().or(z.literal('')).or(z.string()),
   dimensions: z.object({ width: z.number(), height: z.number() }),
   gridSize: z.number().min(10),
   gridOffset: PositionSchema,

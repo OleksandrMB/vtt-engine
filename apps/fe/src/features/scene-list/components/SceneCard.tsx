@@ -29,7 +29,7 @@ export const SceneCard = ({ scene }: SceneCardProps) => {
     deriveSceneMetrics(scene)
 
   return (
-    <div className="group relative flex h-[340px] cursor-pointer flex-col overflow-hidden rounded-xl border border-white/5 bg-[#09090b] shadow-lg transition-all duration-500 hover:border-white/15 hover:shadow-2xl hover:shadow-black/50">
+    <div className="group relative flex h-[340px] cursor-pointer flex-col overflow-hidden rounded-xl border border-white/[0.06] bg-[#09090b] shadow-lg transition-all duration-500 hover:-translate-y-1 hover:border-white/[0.12] hover:shadow-2xl hover:shadow-black/60">
       <SceneBackground
         url={scene.backgroundUrl}
         name={scene.name}
@@ -65,9 +65,12 @@ const SceneBackground = ({
 }: SceneBackgroundProps) => (
   <div className="absolute inset-0 bg-[#09090b]">
     {hasError || !url ? (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-white/5">
-        <ImageOff className="size-10 text-white/20" />
-      </div>
+      <img
+        src={"/assets/scene-card-fallback.png"}
+        alt={name}
+        onError={onError}
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1500ms] ease-out group-hover:scale-105"
+      />
     ) : (
       <img
         src={url}
@@ -80,12 +83,12 @@ const SceneBackground = ({
 )
 
 const SceneActionsMenu = () => (
-  <div className="absolute top-4 right-4 z-20">
+  <div className="absolute top-3.5 right-3.5 z-20">
     <button
-      className="flex size-9 items-center justify-center rounded-lg bg-black/30 text-white/70 backdrop-blur-md transition-all duration-300 hover:bg-black/60 hover:text-white"
+      className="flex size-[34px] items-center justify-center rounded-[10px] border border-white/[0.12] bg-white/[0.07] text-white/70 backdrop-blur-xl transition-all duration-200 hover:bg-white/[0.14] hover:text-white"
       onClick={(e) => e.stopPropagation()}
     >
-      <MoreHorizontal className="size-5" />
+      <MoreHorizontal className="size-4" />
       <span className="sr-only">More options</span>
     </button>
   </div>
@@ -111,15 +114,16 @@ const SceneFooter = ({
   gridSize,
 }: SceneFooterProps) => (
   <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col">
-    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 to-transparent" />
+    <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 to-transparent" />
 
-    <div className="px-5 pt-24 pb-4">
-      <h2 className="truncate font-serif text-[1.4rem] font-bold tracking-tight text-white sm:text-[1.5rem]">
+    {/* px-4 matches the mx-4 on the pill so title and pill edges are flush */}
+    <div className="px-4 pt-20 pb-2.5">
+      <h2 className="truncate font-serif text-[1.35rem] font-bold tracking-tight text-white drop-shadow">
         {name}
       </h2>
-      <div className="mt-1 flex items-center gap-2 text-[13px] text-white/50">
+      <div className="mt-1 flex items-center gap-1.5 text-[12px] text-white/45">
         <span>Adventure</span>
-        <span className="size-1 rounded-full bg-white/30" />
+        <span className="size-[3px] rounded-full bg-white/30" />
         <span>
           {width} × {height} px
         </span>
@@ -148,36 +152,41 @@ const SceneStats = ({
   gridRows,
   gridSize,
 }: SceneStatsProps) => (
-  <div className="relative flex items-center justify-between gap-2 px-5 py-6">
-    <div className="absolute top-0 left-0 z-0 h-full w-full bg-blend-saturation backdrop-blur-xs" />
-    <div className="z-10 flex w-1/3 flex-col items-start gap-0.5">
-      <div className="flex items-center gap-2 font-semibold text-white">
-        <Users className="size-[16px] text-white/50" />
-        <span className="text-sm">{tokenCount}</span>
+  <div className="mx-4 mb-4 flex items-center rounded-xl border border-white/[0.12] bg-white/[0.07] backdrop-blur-xl">
+    <div className="flex flex-1 flex-col items-center gap-0.5 py-2.5">
+      <div className="flex items-center gap-1.5 font-semibold text-white">
+        <Users className="size-[14px] text-white/50" />
+        <span className="text-[13px]">{tokenCount}</span>
       </div>
-      <span className="text-[11px] text-white/40">Players</span>
+      <span className="text-[10px] tracking-widest text-white/35 uppercase">
+        Players
+      </span>
     </div>
 
-    <div className="z-10 h-6 w-px bg-white/10" />
+    <div className="h-6 w-px bg-white/10" />
 
-    <div className="z-10 flex w-1/3 flex-col items-center gap-0.5">
-      <div className="flex items-center gap-2 font-semibold text-white">
-        <Grid3X3 className="size-[16px] text-white/50" />
-        <span className="text-sm">
+    <div className="flex flex-1 flex-col items-center gap-0.5 py-2.5">
+      <div className="flex items-center gap-1.5 font-semibold text-white">
+        <Grid3X3 className="size-[14px] text-white/50" />
+        <span className="text-[13px]">
           {gridCols}×{gridRows}
         </span>
       </div>
-      <span className="text-[11px] text-white/40">Grid</span>
+      <span className="text-[10px] tracking-widest text-white/35 uppercase">
+        Grid
+      </span>
     </div>
 
-    <div className="z-10 h-6 w-px bg-white/10" />
+    <div className="h-6 w-px bg-white/10" />
 
-    <div className="z-10 flex w-1/3 flex-col items-end gap-0.5">
-      <div className="flex items-center gap-2 font-semibold text-white">
-        <Maximize className="size-[16px] text-white/50" />
-        <span className="text-sm">{gridSize}px</span>
+    <div className="flex flex-1 flex-col items-center gap-0.5 py-2.5">
+      <div className="flex items-center gap-1.5 font-semibold text-white">
+        <Maximize className="size-[14px] text-white/50" />
+        <span className="text-[13px]">{gridSize}px</span>
       </div>
-      <span className="text-[11px] text-white/40">Scale</span>
+      <span className="text-[10px] tracking-widest text-white/35 uppercase">
+        Scale
+      </span>
     </div>
   </div>
 )

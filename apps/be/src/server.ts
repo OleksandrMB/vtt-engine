@@ -28,7 +28,7 @@ const scenesStore = new Map<string, Scene>([
       id: 'scene-tavern',
       gameId: 'game-1',
       name: 'The Prancing Pony',
-      backgroundUrl: '/assets/scenes-banner.png',
+      backgroundUrl: '/assets/FhJllIs.jpg',
       dimensions: { width: 1200, height: 800 },
       gridSize: 70,
       gridOffset: { x: 0, y: 0 },
