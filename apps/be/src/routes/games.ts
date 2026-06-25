@@ -1,9 +1,8 @@
 import { CreateGameSchema, Game } from '@vtt/shared';
 import { FastifyInstance } from 'fastify';
+import { db, games, gameMembers, eq } from '@vtt/db';
 
-export const gameStore = new Map<string, Game>([
-  ['game-1', { id: 'game-1', imageUrl: '', name: '', sceneIds: ['scene-tavern', 'scene-cave'] }],
-]);
+const MOCK_USER_ID = 'your-seeded-user-uuid-here';
 
 export default async function gameRoutes(fastify: FastifyInstance) {
   fastify.post('/api/game', async (request, reply) => {
@@ -12,17 +11,56 @@ export default async function gameRoutes(fastify: FastifyInstance) {
       return reply.status(400).send({ error: 'Invalid Game Data', details: error });
     }
 
-    const newGame: Game = {
-      ...data,
-      id: crypto.randomUUID(),
-      sceneIds: [],
-    };
-    gameStore.set(newGame.id, newGame);
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [newGame] = await tx
+          .insert(games)
+          .values({
+            name: data.name,
+            imageUrl: data.imageUrl || null,
+            inviteCode: `CAMP-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
+          })
+          .returning();
 
-    return { success: true, gameId: newGame.id };
+        if (!newGame) {
+          throw new Error('Game creation failed');
+        }
+
+        await tx.insert(gameMembers).values({
+          gameId: newGame.id,
+          userId: MOCK_USER_ID,
+          role: 'GM',
+        });
+
+        return newGame;
+      });
+      return { success: true, gameId: result.id };
+    } catch (dbError) {
+      fastify.log.error(dbError);
+      return reply
+        .status(500)
+        .send({ error: 'Internal Server Error', message: 'Failed to build campaign room.' });
+    }
   });
 
-  fastify.get('/api/games', async () => {
-    return { success: true, games: Array.from(gameStore.values()) };
+  fastify.get('/api/games', async (_, reply) => {
+    try {
+      const userCampaigns = await db
+        .select({
+          id: games.id,
+          name: games.name,
+          imageUrl: games.imageUrl,
+          inviteCode: games.inviteCode,
+          activeSceneId: games.activeSceneId,
+        })
+        .from(games)
+        .innerJoin(gameMembers, eq(games.id, gameMembers.gameId))
+        .where(eq(gameMembers.userId, MOCK_USER_ID));
+
+      return { success: true, games: userCampaigns };
+    } catch (dbError) {
+      fastify.log.error(dbError);
+      return reply.status(500).send({ error: 'Failed to fetch campaigns' });
+    }
   });
 }

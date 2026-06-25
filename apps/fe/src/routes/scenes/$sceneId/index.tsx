@@ -9,6 +9,12 @@ export const Route = createFileRoute("/scenes/$sceneId/")({
   component: ScenePage,
 })
 
+const scocket = new WebSocket("ws://localhost:3000/ws")
+
+scocket.addEventListener("open", (event) => {
+  console.log("EVENT from addEventListener: ", event)
+})
+
 function ScenePage() {
   return (
     <>

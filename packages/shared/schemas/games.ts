@@ -5,6 +5,7 @@ export const GameSchema = z.object({
   name: z.string().min(1),
   imageUrl: z.url().or(z.literal('')),
   sceneIds: z.array(z.string()),
+  tokenIds: z.array(z.string()),
 });
 
 export const CreateGameSchema = GameSchema.omit({
