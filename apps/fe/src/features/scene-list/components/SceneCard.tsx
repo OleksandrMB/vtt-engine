@@ -153,7 +153,7 @@ const SceneStats = ({
         <span className="text-[13px]">{tokenCount}</span>
       </div>
       <span className="text-[10px] tracking-widest text-white/35 uppercase">
-        Players
+        Tokens
       </span>
     </div>
 

@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as SigninIndexRouteImport } from './routes/signin/index'
 import { Route as ScenesIndexRouteImport } from './routes/scenes/index'
+import { Route as CampaignsIndexRouteImport } from './routes/campaigns/index'
 import { Route as ScenesSceneIdIndexRouteImport } from './routes/scenes/$sceneId/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const ScenesIndexRoute = ScenesIndexRouteImport.update({
   path: '/scenes/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
+  id: '/campaigns/',
+  path: '/campaigns/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ScenesSceneIdIndexRoute = ScenesSceneIdIndexRouteImport.update({
   id: '/scenes/$sceneId/',
   path: '/scenes/$sceneId/',
@@ -43,6 +49,7 @@ const ScenesSceneIdIndexRoute = ScenesSceneIdIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/campaigns/': typeof CampaignsIndexRoute
   '/scenes/': typeof ScenesIndexRoute
   '/signin/': typeof SigninIndexRoute
   '/signup/': typeof SignupIndexRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/campaigns': typeof CampaignsIndexRoute
   '/scenes': typeof ScenesIndexRoute
   '/signin': typeof SigninIndexRoute
   '/signup': typeof SignupIndexRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/campaigns/': typeof CampaignsIndexRoute
   '/scenes/': typeof ScenesIndexRoute
   '/signin/': typeof SigninIndexRoute
   '/signup/': typeof SignupIndexRoute
@@ -65,12 +74,25 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/scenes/' | '/signin/' | '/signup/' | '/scenes/$sceneId/'
+  fullPaths:
+    | '/'
+    | '/campaigns/'
+    | '/scenes/'
+    | '/signin/'
+    | '/signup/'
+    | '/scenes/$sceneId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/scenes' | '/signin' | '/signup' | '/scenes/$sceneId'
+  to:
+    | '/'
+    | '/campaigns'
+    | '/scenes'
+    | '/signin'
+    | '/signup'
+    | '/scenes/$sceneId'
   id:
     | '__root__'
     | '/'
+    | '/campaigns/'
     | '/scenes/'
     | '/signin/'
     | '/signup/'
@@ -79,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CampaignsIndexRoute: typeof CampaignsIndexRoute
   ScenesIndexRoute: typeof ScenesIndexRoute
   SigninIndexRoute: typeof SigninIndexRoute
   SignupIndexRoute: typeof SignupIndexRoute
@@ -115,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ScenesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campaigns/': {
+      id: '/campaigns/'
+      path: '/campaigns'
+      fullPath: '/campaigns/'
+      preLoaderRoute: typeof CampaignsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/scenes/$sceneId/': {
       id: '/scenes/$sceneId/'
       path: '/scenes/$sceneId'
@@ -127,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CampaignsIndexRoute: CampaignsIndexRoute,
   ScenesIndexRoute: ScenesIndexRoute,
   SigninIndexRoute: SigninIndexRoute,
   SignupIndexRoute: SignupIndexRoute,
