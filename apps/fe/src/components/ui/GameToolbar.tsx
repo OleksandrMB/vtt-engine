@@ -127,7 +127,6 @@ export const GameToolbar = ({
         {/* Divider */}
         <div className="h-6 w-px bg-white/10" />
 
-        {/* New Campaign — lives in toolbar at this level */}
         <button
           onClick={onCreateGame}
           className="flex items-center gap-2 rounded-xl bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-md transition-all hover:bg-violet-500 md:px-4 md:py-2.5"

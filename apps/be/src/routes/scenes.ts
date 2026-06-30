@@ -1,7 +1,6 @@
 import { CreateSceneSchema, Scene, SceneSummary } from '@vtt/shared';
 
 import z from 'zod';
-import { gameStore } from './games.js';
 import { FastifyInstance } from 'fastify';
 
 export const scenesStore = new Map<string, Scene>([
@@ -47,26 +46,26 @@ export default async function sceneRoutes(fastify: FastifyInstance) {
 
     const { gameId } = data;
 
-    const game = gameStore.get(gameId);
-    if (!game) {
-      return reply.status(404).send({ error: 'Game not found' });
-    }
+    // const game = gameStore.get(gameId);
+    // if (!game) {
+    //   return reply.status(404).send({ error: 'Game not found' });
+    // }
 
-    const fullScenes = game.sceneIds
-      .map((sceneId) => scenesStore.get(sceneId))
-      .filter((scene): scene is Scene => scene !== undefined);
+    // const fullScenes = game.sceneIds
+    //   .map((sceneId) => scenesStore.get(sceneId))
+    //   .filter((scene): scene is Scene => scene !== undefined);
 
-    const scenes: SceneSummary[] = fullScenes.map((scene) => ({
-      id: scene.id,
-      gameId: scene.gameId,
-      name: scene.name,
-      backgroundUrl: scene.backgroundUrl,
-      gridSize: scene.gridSize,
-      dimensions: scene.dimensions,
-      tokenCount: scene.tokenIds.length,
-    }));
+    // const scenes: SceneSummary[] = fullScenes.map((scene) => ({
+    //   id: scene.id,
+    //   gameId: scene.gameId,
+    //   name: scene.name,
+    //   backgroundUrl: scene.backgroundUrl,
+    //   gridSize: scene.gridSize,
+    //   dimensions: scene.dimensions,
+    //   tokenCount: scene.tokenIds.length,
+    // }));
 
-    return { success: true, scenes };
+    // return { success: true, scenes };
   });
 
   fastify.post('/api/scene', async (request, reply) => {

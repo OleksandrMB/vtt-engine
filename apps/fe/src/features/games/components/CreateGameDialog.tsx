@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { ImageDropzone } from "@/components/ui/image-dropzone"
-import type { Game } from "../hooks/useGames"
+import type { CreateGamePayload } from "@vtt/shared"
 
 const gameSchema = z.object({
   name: z.string().min(1, "Campaign name is required"),
@@ -34,12 +34,16 @@ type GameFormInput = z.input<typeof gameSchema>
 type GameFormOutput = z.output<typeof gameSchema>
 
 interface CreateGameDialogProps {
-  onCreate: (payload: Omit<Game, "id">) => void
+  onCreate: (payload: CreateGamePayload) => void
+  open: boolean
+  onOpenChange: (open: boolean) => void
   isVisible?: boolean
 }
 
 const CreateGameDialog = ({
   onCreate,
+  open,
+  onOpenChange,
   isVisible = true,
 }: CreateGameDialogProps) => {
   const dialogCloseRef = useRef<HTMLButtonElement>(null)
@@ -54,16 +58,13 @@ const CreateGameDialog = ({
   })
 
   const onSubmit = (data: GameFormOutput) => {
-    const backgroundUrl = data.imageFile
+    const imageUrl = data.imageFile
       ? URL.createObjectURL(data.imageFile as File)
-      : null
+      : ""
 
     onCreate({
       name: data.name,
-      backgroundUrl: "",
-      sceneCount: "0",
-      playerCount: "0",
-      lastPlayed: "just now",
+      imageUrl,
     })
 
     dialogCloseRef.current?.click()
@@ -71,7 +72,9 @@ const CreateGameDialog = ({
 
   return (
     <Dialog
+      open={open}
       onOpenChange={(isOpen) => {
+        onOpenChange(isOpen)
         if (!isOpen) form.reset()
       }}
     >

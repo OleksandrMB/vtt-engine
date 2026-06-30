@@ -1,44 +1,53 @@
 import { useEffect, useState } from "react"
 import { Swords } from "lucide-react"
+
+import { GameToolbar } from "@/components/ui/GameToolbar"
+
 import { GameCard } from "./components/GameCard"
 import { GameListCard } from "./components/GameListCard"
-import { GameToolbar } from "@/components/ui/GameToolbar"
+import CreateGameDialog from "./components/CreateGameDialog"
 import {
   GameSkeleton,
   GameEmptyState,
   GameErrorState,
 } from "./components/GameStates"
 import { useGames } from "./hooks/useGames"
-import CreateGameDialog from "./components/CreateGameDialog"
+import type { GameWithStats } from "@vtt/shared"
 
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
+const SKELETON_COUNT = 6
+
+type ViewMode = "grid" | "list"
 
 const GameList = () => {
   const [searchQuery, setSearchQuery] = useState("")
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const [viewMode, setViewMode] = useState<ViewMode>("grid")
   const [showFloatingButton, setShowFloatingButton] = useState(false)
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
+
   const { games, isLoading, isError, createGame } = useGames()
 
   useEffect(() => {
     const handleScroll = () =>
       setShowFloatingButton(window.scrollY > FLOATING_BUTTON_SCROLL_THRESHOLD)
+
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const filteredGames = games.filter((g) =>
-    g.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredGames = games.filter((game: GameWithStats) =>
+    game.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   return (
     <div className="px-4 py-8 pb-32 sm:px-6 lg:px-8">
-      <GamePageHeader gameCount={games.length} onCreate={createGame} />
+      <GamePageHeader gameCount={games.length} />
 
       <div className="mb-8">
         <GameToolbar
           onSearch={setSearchQuery}
           onViewChange={setViewMode}
-          onCreateGame={createGame}
+          onCreateGame={() => setIsCreateDialogOpen(true)}
         />
       </div>
 
@@ -48,19 +57,23 @@ const GameList = () => {
         isError={isError}
         viewMode={viewMode}
       />
-      <CreateGameDialog onCreate={createGame} isVisible={showFloatingButton} />
+
+      <CreateGameDialog
+        onCreate={createGame}
+        open={isCreateDialogOpen}
+        onOpenChange={setIsCreateDialogOpen}
+        isVisible={showFloatingButton}
+      />
     </div>
   )
 }
 
 type GamePageHeaderProps = {
   gameCount: number
-  onCreate: () => void
 }
 
 const GamePageHeader = ({ gameCount }: GamePageHeaderProps) => (
   <div className="mb-8 flex items-start justify-between gap-4">
-    {/* Left: title + meta */}
     <div className="flex items-center gap-3.5">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">
         <Swords className="size-5 text-white/50" />
@@ -80,16 +93,18 @@ const GamePageHeader = ({ gameCount }: GamePageHeaderProps) => (
 )
 
 type GameGridProps = {
-  games: ReturnType<typeof useGames>["games"]
+  games: GameWithStats[]
   isLoading: boolean
   isError: boolean
-  viewMode: "grid" | "list"
+  viewMode: ViewMode
 }
 
 const GameGrid = ({ games, isLoading, isError, viewMode }: GameGridProps) => (
   <>
     {isLoading &&
-      Array.from({ length: 6 }).map((_, i) => <GameSkeleton key={i} />)}
+      Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+        <GameSkeleton key={i} />
+      ))}
 
     {isError && <GameErrorState />}
 

@@ -1,60 +1,46 @@
-import { useState } from "react"
-
-export type Game = {
-  id: string
-  name: string
-  backgroundUrl: string
-  sceneCount: string
-  playerCount: string
-  lastPlayed: string
-}
-
-const MOCK_GAMES: Game[] = [
-  {
-    id: "game-1",
-    name: "The Curse of Strahd",
-    backgroundUrl: "/assets/6v5nqzllhf851.jpg",
-    sceneCount: "12",
-    playerCount: "5",
-    lastPlayed: "2h",
-  },
-  {
-    id: "game-2",
-    name: "Descent into Avernus",
-    backgroundUrl: "/assets/6v5nqzllhf851.jpg",
-    sceneCount: "8",
-    playerCount: "4",
-    lastPlayed: "1d",
-  },
-  {
-    id: "game-3",
-    name: "Rime of the Frostmaiden",
-    backgroundUrl: "/assets/6v5nqzllhf851.jpg",
-    sceneCount: "5",
-    playerCount: "6",
-    lastPlayed: "3d",
-  },
-]
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import type { GameWithStats, CreateGamePayload } from "@vtt/shared"
 
 export const useGames = () => {
-  const [games, setGames] = useState<Game[]>(MOCK_GAMES)
+  const queryClient = useQueryClient()
 
-  const createGame = () => {
-    const newGame: Game = {
-      id: `game-${Date.now()}`,
-      name: `New Campaign ${games.length + 1}`,
-      backgroundUrl: "",
-      sceneCount: "0",
-      playerCount: "0",
-      lastPlayed: "just now",
-    }
-    setGames((prev) => [newGame, ...prev])
+  const fetchGames = async (): Promise<GameWithStats[]> => {
+    const res = await fetch("/api/games")
+    if (!res.ok) throw new Error("Failed to fetch games")
+    const json = await res.json()
+    return json.games
   }
 
+  const {
+    data: games,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["games"],
+    queryFn: fetchGames,
+  })
+
+  const createGameMutation = useMutation({
+    mutationFn: async (newGameData: CreateGamePayload) => {
+      const res = await fetch("/api/game", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newGameData),
+      })
+      if (!res.ok) throw new Error("Failed to create game")
+      return res.json()
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["games"] })
+    },
+  })
+
   return {
-    games,
-    isLoading: false,
-    isError: false,
-    createGame,
+    games: games || [],
+    isLoading,
+    isError,
+    createGame: createGameMutation.mutateAsync,
+    isCreating: createGameMutation.isPending,
+    createError: createGameMutation.isError,
   }
 }

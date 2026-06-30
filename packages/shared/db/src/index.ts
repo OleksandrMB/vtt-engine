@@ -9,5 +9,6 @@ const pool = new Pool({
 
 export const db = drizzle(pool, { schema });
 
-export * from './schema';
-export { eq, and, or, ne, desc, asc } from 'drizzle-orm';
+export * from './schema.js';
+export { gameMembers, games, scenes } from './schema';
+export * from 'drizzle-orm';

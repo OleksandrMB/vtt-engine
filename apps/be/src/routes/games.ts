@@ -1,8 +1,8 @@
-import { CreateGameSchema, Game } from '@vtt/shared';
+import { CreateGameSchema } from '@vtt/shared';
 import { FastifyInstance } from 'fastify';
-import { db, games, gameMembers, eq } from '@vtt/db';
+import { db, games, eq, scenes, countDistinct, gameMembers } from '@vtt/db';
 
-const MOCK_USER_ID = 'your-seeded-user-uuid-here';
+const MOCK_USER_ID = '7d695fca-5e64-4750-8d55-b2293830570a';
 
 export default async function gameRoutes(fastify: FastifyInstance) {
   fastify.post('/api/game', async (request, reply) => {
@@ -43,7 +43,7 @@ export default async function gameRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/api/games', async (_, reply) => {
+  fastify.get('/api/games', async (request, reply) => {
     try {
       const userCampaigns = await db
         .select({
@@ -52,10 +52,16 @@ export default async function gameRoutes(fastify: FastifyInstance) {
           imageUrl: games.imageUrl,
           inviteCode: games.inviteCode,
           activeSceneId: games.activeSceneId,
+          lastPlayed: games.lastPlayed,
+
+          playerCount: countDistinct(gameMembers.userId),
+          sceneCount: countDistinct(scenes.id),
         })
         .from(games)
         .innerJoin(gameMembers, eq(games.id, gameMembers.gameId))
-        .where(eq(gameMembers.userId, MOCK_USER_ID));
+        .leftJoin(scenes, eq(games.id, scenes.gameId))
+        .where(eq(gameMembers.userId, MOCK_USER_ID))
+        .groupBy(games.id);
 
       return { success: true, games: userCampaigns };
     } catch (dbError) {

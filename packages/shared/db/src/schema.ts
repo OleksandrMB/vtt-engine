@@ -14,6 +14,7 @@ export const games = pgTable('game', {
   imageUrl: text('image_url'),
   inviteCode: text('invite_code').unique(),
   activeSceneId: uuid('active_scene_id'),
+  lastPlayed: timestamp('last_played').defaultNow().notNull(),
 });
 
 export const gameMembers = pgTable(
