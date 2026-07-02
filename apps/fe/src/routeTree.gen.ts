@@ -11,11 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AuthRouteImport } from './routes/_auth'
-import { Route as ScenesIndexRouteImport } from './routes/scenes/index'
 import { Route as CampaignsIndexRouteImport } from './routes/campaigns/index'
 import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
-import { Route as ScenesSceneIdIndexRouteImport } from './routes/scenes/$sceneId/index'
+import { Route as CampaignsCampIdScenesIndexRouteImport } from './routes/campaigns/$campId/scenes/index'
+import { Route as CampaignsCampIdScenesSceneIdIndexRouteImport } from './routes/campaigns/$campId/scenes/$sceneId/index'
 
 const GuestRoute = GuestRouteImport.update({
   id: '/_guest',
@@ -23,11 +23,6 @@ const GuestRoute = GuestRouteImport.update({
 } as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ScenesIndexRoute = ScenesIndexRouteImport.update({
-  id: '/scenes/',
-  path: '/scenes/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
@@ -45,27 +40,34 @@ const GuestLoginRoute = GuestLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => GuestRoute,
 } as any)
-const ScenesSceneIdIndexRoute = ScenesSceneIdIndexRouteImport.update({
-  id: '/scenes/$sceneId/',
-  path: '/scenes/$sceneId/',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const CampaignsCampIdScenesIndexRoute =
+  CampaignsCampIdScenesIndexRouteImport.update({
+    id: '/campaigns/$campId/scenes/',
+    path: '/campaigns/$campId/scenes/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CampaignsCampIdScenesSceneIdIndexRoute =
+  CampaignsCampIdScenesSceneIdIndexRouteImport.update({
+    id: '/campaigns/$campId/scenes/$sceneId/',
+    path: '/campaigns/$campId/scenes/$sceneId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof GuestRouteWithChildren
   '/login': typeof GuestLoginRoute
   '/signup': typeof GuestSignupRoute
   '/campaigns/': typeof CampaignsIndexRoute
-  '/scenes/': typeof ScenesIndexRoute
-  '/scenes/$sceneId/': typeof ScenesSceneIdIndexRoute
+  '/campaigns/$campId/scenes/': typeof CampaignsCampIdScenesIndexRoute
+  '/campaigns/$campId/scenes/$sceneId/': typeof CampaignsCampIdScenesSceneIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof GuestRouteWithChildren
   '/login': typeof GuestLoginRoute
   '/signup': typeof GuestSignupRoute
   '/campaigns': typeof CampaignsIndexRoute
-  '/scenes': typeof ScenesIndexRoute
-  '/scenes/$sceneId': typeof ScenesSceneIdIndexRoute
+  '/campaigns/$campId/scenes': typeof CampaignsCampIdScenesIndexRoute
+  '/campaigns/$campId/scenes/$sceneId': typeof CampaignsCampIdScenesSceneIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -74,8 +76,8 @@ export interface FileRoutesById {
   '/_guest/login': typeof GuestLoginRoute
   '/_guest/signup': typeof GuestSignupRoute
   '/campaigns/': typeof CampaignsIndexRoute
-  '/scenes/': typeof ScenesIndexRoute
-  '/scenes/$sceneId/': typeof ScenesSceneIdIndexRoute
+  '/campaigns/$campId/scenes/': typeof CampaignsCampIdScenesIndexRoute
+  '/campaigns/$campId/scenes/$sceneId/': typeof CampaignsCampIdScenesSceneIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -84,10 +86,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/signup'
     | '/campaigns/'
-    | '/scenes/'
-    | '/scenes/$sceneId/'
+    | '/campaigns/$campId/scenes/'
+    | '/campaigns/$campId/scenes/$sceneId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/campaigns' | '/scenes' | '/scenes/$sceneId'
+  to:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/campaigns'
+    | '/campaigns/$campId/scenes'
+    | '/campaigns/$campId/scenes/$sceneId'
   id:
     | '__root__'
     | '/_auth'
@@ -95,16 +103,16 @@ export interface FileRouteTypes {
     | '/_guest/login'
     | '/_guest/signup'
     | '/campaigns/'
-    | '/scenes/'
-    | '/scenes/$sceneId/'
+    | '/campaigns/$campId/scenes/'
+    | '/campaigns/$campId/scenes/$sceneId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   GuestRoute: typeof GuestRouteWithChildren
   CampaignsIndexRoute: typeof CampaignsIndexRoute
-  ScenesIndexRoute: typeof ScenesIndexRoute
-  ScenesSceneIdIndexRoute: typeof ScenesSceneIdIndexRoute
+  CampaignsCampIdScenesIndexRoute: typeof CampaignsCampIdScenesIndexRoute
+  CampaignsCampIdScenesSceneIdIndexRoute: typeof CampaignsCampIdScenesSceneIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -121,13 +129,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/scenes/': {
-      id: '/scenes/'
-      path: '/scenes'
-      fullPath: '/scenes/'
-      preLoaderRoute: typeof ScenesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/campaigns/': {
@@ -151,11 +152,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuestLoginRouteImport
       parentRoute: typeof GuestRoute
     }
-    '/scenes/$sceneId/': {
-      id: '/scenes/$sceneId/'
-      path: '/scenes/$sceneId'
-      fullPath: '/scenes/$sceneId/'
-      preLoaderRoute: typeof ScenesSceneIdIndexRouteImport
+    '/campaigns/$campId/scenes/': {
+      id: '/campaigns/$campId/scenes/'
+      path: '/campaigns/$campId/scenes'
+      fullPath: '/campaigns/$campId/scenes/'
+      preLoaderRoute: typeof CampaignsCampIdScenesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns/$campId/scenes/$sceneId/': {
+      id: '/campaigns/$campId/scenes/$sceneId/'
+      path: '/campaigns/$campId/scenes/$sceneId'
+      fullPath: '/campaigns/$campId/scenes/$sceneId/'
+      preLoaderRoute: typeof CampaignsCampIdScenesSceneIdIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -177,8 +185,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   GuestRoute: GuestRouteWithChildren,
   CampaignsIndexRoute: CampaignsIndexRoute,
-  ScenesIndexRoute: ScenesIndexRoute,
-  ScenesSceneIdIndexRoute: ScenesSceneIdIndexRoute,
+  CampaignsCampIdScenesIndexRoute: CampaignsCampIdScenesIndexRoute,
+  CampaignsCampIdScenesSceneIdIndexRoute:
+    CampaignsCampIdScenesSceneIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

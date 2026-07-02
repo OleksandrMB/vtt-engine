@@ -1,4 +1,16 @@
-import { pgTable, uuid, text, bigint, timestamp, jsonb, primaryKey } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  uuid,
+  text,
+  bigint,
+  timestamp,
+  jsonb,
+  primaryKey,
+  real,
+  boolean,
+  integer,
+  index,
+} from 'drizzle-orm/pg-core';
 
 export const games = pgTable('game', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -55,3 +67,43 @@ export const sessions = pgTable('sessions', {
 
 export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
+
+export const tokens = pgTable(
+  'token',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sceneId: uuid('scene_id')
+      .references(() => scenes.id, { onDelete: 'cascade' })
+      .notNull(),
+    controlledBy: uuid('controlled_by').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    tokenTemplateId: uuid('token_template_id'),
+
+    name: text('name').notNull(),
+    imageUrl: text('image_url'),
+
+    x: real('x').notNull().default(0),
+    y: real('y').notNull().default(0),
+    width: real('width').notNull().default(1),
+    height: real('height').notNull().default(1),
+    rotation: real('rotation').notNull().default(0),
+
+    layer: text('layer', { enum: ['map', 'token', 'gm'] })
+      .notNull()
+      .default('token'),
+    visible: boolean('visible').notNull().default(true),
+    sort: integer('sort').notNull().default(0),
+
+    meta: jsonb('meta').$type<Record<string, unknown>>().default({}).notNull(),
+
+    updatedAt: timestamp('updated_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('token_scene_idx').on(table.sceneId),
+    index('token_updated_idx').on(table.sceneId, table.updatedAt),
+  ]
+);
+
+export type Token = typeof tokens.$inferSelect;
+export type TokenInsert = typeof tokens.$inferInsert;

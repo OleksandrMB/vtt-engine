@@ -11,12 +11,11 @@ import { SceneCard } from "./components/SceneCard"
 import { SceneToolbar } from "@/components/ui/SceneToolbar"
 import { SceneListCard } from "./components/SceneListCard"
 
-const GAME_ID = "game-1"
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
 
-const SceneList = () => {
+const SceneList = ({ campId }: { campId: string }) => {
   const [showFloatingButton, setShowFloatingButton] = useState(false)
-  const { scenes, isLoading, isError, createScene } = useScenes(GAME_ID)
+  const { scenes, isLoading, isError, createScene } = useScenes(campId)
 
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -46,6 +45,7 @@ const SceneList = () => {
         isError={isError}
       />
       <CreateSceneDialog
+        campId={campId}
         onCreate={createScene}
         isVisible={showFloatingButton}
       />

@@ -38,11 +38,13 @@ type SceneFormInput = z.input<typeof sceneSchema>
 type SceneFormOutput = z.output<typeof sceneSchema>
 
 interface CreateSceneDialogProps {
+  campId: string
   onCreate: (payload: CreateScenePayload) => void
-  isVisible?: boolean // <-- ADD THIS NEW PROP
+  isVisible?: boolean
 }
 
 const CreateSceneDialog = ({
+  campId,
   onCreate,
   isVisible = true,
 }: CreateSceneDialogProps) => {
@@ -63,7 +65,7 @@ const CreateSceneDialog = ({
     const tempImageUrl = URL.createObjectURL(data.imageFile)
 
     const payload: CreateScenePayload = {
-      gameId: "game-1",
+      gameId: campId,
       name: data.title,
       backgroundUrl: tempImageUrl,
       gridSize: data.gridSize,
@@ -86,10 +88,10 @@ const CreateSceneDialog = ({
           <div
             className={clsx(
               "fixed right-6 bottom-6 z-50 flex cursor-pointer justify-center md:right-8 md:bottom-8 md:left-auto",
-              "transition-all duration-500 ease-out", // <-- ADD TAILWIND ANIMATION
+              "transition-all duration-500 ease-out",
               isVisible
                 ? "translate-y-0 opacity-100"
-                : "pointer-events-none translate-y-24 opacity-0" // <-- HIDES IT WHEN NOT VISIBLE
+                : "pointer-events-none translate-y-24 opacity-0"
             )}
           />
         }
@@ -105,7 +107,6 @@ const CreateSceneDialog = ({
       </DialogTrigger>
 
       <DialogContent>
-        {/* ... The rest of your form remains exactly the same ... */}
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <DialogHeader className="pb-6">
             <DialogTitle>Create Scene</DialogTitle>

@@ -10,5 +10,5 @@ const pool = new Pool({
 export const db = drizzle(pool, { schema });
 
 export * from './schema.js';
-export { gameMembers, games, scenes, sessions, users } from './schema.js';
-export { eq, and, gt, or, countDistinct } from 'drizzle-orm';
+export { gameMembers, games, scenes, sessions, users, tokens } from './schema.js';
+export { eq, and, gt, or, countDistinct, count } from 'drizzle-orm';

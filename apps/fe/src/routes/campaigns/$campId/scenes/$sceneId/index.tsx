@@ -5,7 +5,7 @@ import clsx from "clsx"
 import { useShallow } from "zustand/shallow"
 import { Token } from "@/features/scene/components/Token"
 
-export const Route = createFileRoute("/scenes/$sceneId/")({
+export const Route = createFileRoute("/campaigns/$campId/scenes/$sceneId/")({
   component: ScenePage,
 })
 

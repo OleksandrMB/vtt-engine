@@ -1,89 +1,109 @@
-import { CreateSceneSchema, Scene, SceneSummary } from '@vtt/shared';
+import { CreateSceneSchema } from '@vtt/shared';
 
 import z from 'zod';
 import { FastifyInstance } from 'fastify';
-
-export const scenesStore = new Map<string, Scene>([
-  [
-    'scene-tavern',
-    {
-      id: 'scene-tavern',
-      gameId: 'game-1',
-      name: 'The Prancing Pony',
-      backgroundUrl: '/assets/FhJllIs.jpg',
-      dimensions: { width: 1200, height: 800 },
-      gridSize: 70,
-      gridOffset: { x: 0, y: 0 },
-      tokenIds: ['token-2'],
-    },
-  ],
-  [
-    'scene-cave',
-    {
-      id: 'scene-cave',
-      gameId: 'game-1',
-      name: 'Goblin Ambush',
-      backgroundUrl: '/assets/scenes-banner.png',
-      dimensions: { width: 2000, height: 2000 },
-      gridSize: 50,
-      gridOffset: { x: -12, y: 5 },
-      tokenIds: ['token-1'],
-    },
-  ],
-]);
+import { and, count, db, eq, gameMembers, scenes, scenes as scenesDb, tokens } from '@vtt/db';
 
 export default async function sceneRoutes(fastify: FastifyInstance) {
-  fastify.get('/api/games/:gameId/scenes', async (request, reply) => {
-    const { data, error, success } = z
-      .object({
-        gameId: z.string().min(1, 'Game ID is required'),
-      })
-      .safeParse(request.params);
+  fastify.register(async (protectedRoutes) => {
+    protectedRoutes.addHook('preHandler', fastify.authenticate);
 
-    if (!success) {
-      return reply.status(400).send({ error: 'Invalid URL Parameters', details: error });
-    }
+    protectedRoutes.get('/api/games/:gameId/scenes', async (request, reply) => {
+      const { data, error, success } = z
+        .object({
+          gameId: z.string().min(1, 'Game ID is required'),
+        })
+        .safeParse(request.params);
 
-    const { gameId } = data;
+      if (!success) {
+        return reply.status(400).send({ error: 'Invalid URL Parameters', details: error });
+      }
 
-    // const game = gameStore.get(gameId);
-    // if (!game) {
-    //   return reply.status(404).send({ error: 'Game not found' });
-    // }
+      const { gameId } = data;
+      const userId = request.user.id;
 
-    // const fullScenes = game.sceneIds
-    //   .map((sceneId) => scenesStore.get(sceneId))
-    //   .filter((scene): scene is Scene => scene !== undefined);
+      try {
+        const [membership] = await db
+          .select({ role: gameMembers.role })
+          .from(gameMembers)
+          .where(and(eq(gameMembers.gameId, gameId), eq(gameMembers.userId, userId)))
+          .limit(1);
 
-    // const scenes: SceneSummary[] = fullScenes.map((scene) => ({
-    //   id: scene.id,
-    //   gameId: scene.gameId,
-    //   name: scene.name,
-    //   backgroundUrl: scene.backgroundUrl,
-    //   gridSize: scene.gridSize,
-    //   dimensions: scene.dimensions,
-    //   tokenCount: scene.tokenIds.length,
-    // }));
+        if (!membership) {
+          return reply.status(404).send({
+            error: 'Not Found',
+            message: 'Campaign not found.',
+          });
+        }
 
-    // return { success: true, scenes };
-  });
+        if (membership.role !== 'GM') {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: 'Only the Game Master can view the scene list.',
+          });
+        }
 
-  fastify.post('/api/scene', async (request, reply) => {
-    const { data, error, success } = CreateSceneSchema.safeParse(request.body);
-    if (!success) {
-      return reply.status(400).send({ error: 'Invalid Scene Data', details: error });
-    }
+        const rawScenes = await db
+          .select({
+            id: scenesDb.id,
+            gameId: scenesDb.gameId,
+            name: scenesDb.name,
+            backgroundUrl: scenesDb.backgroundUrl,
+            dimensions: scenesDb.dimensions,
+            gridSize: scenesDb.gridSize,
+            gridOffset: scenesDb.gridOffset,
+            tokenCount: count(tokens.id),
+          })
+          .from(scenesDb)
+          .leftJoin(tokens, eq(scenesDb.id, tokens.sceneId))
+          .where(eq(scenesDb.gameId, gameId))
+          .groupBy(scenesDb.id);
 
-    const newScene: Scene = {
-      ...data,
-      id: crypto.randomUUID(),
-      tokenIds: [],
-    };
+        return { success: true, scenes: rawScenes };
+      } catch (dbError) {
+        request.log.error(dbError);
+        return reply.status(500).send({ error: 'Failed to fetch scenes' });
+      }
+    });
 
-    scenesStore.set(newScene.id, newScene);
+    protectedRoutes.post('/api/scene', async (request, reply) => {
+      const { data: scene, error, success } = CreateSceneSchema.safeParse(request.body);
+      if (!success) {
+        return reply.status(400).send({ error: 'Invalid Scene Data', details: error });
+      }
 
-    console.log(`[HTTP] Scene created: ${newScene?.name}`);
+      const userId = request.user.id;
+      try {
+        const [membership] = await db
+          .select({ role: gameMembers.role })
+          .from(gameMembers)
+          .where(and(eq(gameMembers.gameId, scene.gameId), eq(gameMembers.userId, userId)))
+          .limit(1);
 
-    return { success: true, sceneId: newScene.id };
+        if (!membership || membership.role !== 'GM') {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: 'Only the Game Master can create scenes for this campaign.',
+          });
+        }
+
+        const result = await db.transaction(async (tx) => {
+          const [newScene] = await tx.insert(scenes).values(scene).returning();
+
+          if (!newScene) {
+            throw new Error('Scene creation failed');
+          }
+
+          return newScene;
+        });
+
+        return { success: true, sceneId: result.id };
+      } catch (dbError) {
+        request.log.error(dbError);
+        return reply
+          .status(500)
+          .send({ error: 'Internal Server Error', message: 'Failed to create scene.' });
+      }
+    });
   });
 }

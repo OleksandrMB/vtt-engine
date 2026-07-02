@@ -7,7 +7,7 @@ import {
 } from "@vtt/shared"
 
 const fetchScenes = async (gameId: string): Promise<SceneSummary[]> => {
-  const res = await fetch(`http://localhost:3000/api/games/${gameId}/scenes`)
+  const res = await fetch(`/api/games/${gameId}/scenes`)
   if (!res.ok) throw new Error("Network response was not ok")
 
   const json = await res.json()
@@ -25,7 +25,7 @@ const fetchScenes = async (gameId: string): Promise<SceneSummary[]> => {
 }
 
 const createScene = async (payload: CreateScenePayload): Promise<void> => {
-  const res = await fetch("http://localhost:3000/api/scene", {
+  const res = await fetch("/api/scene", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
