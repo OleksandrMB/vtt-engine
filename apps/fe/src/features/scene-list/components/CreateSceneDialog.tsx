@@ -5,7 +5,6 @@ import { z } from "zod"
 import { Plus } from "lucide-react"
 import clsx from "clsx"
 
-import type { CreateScenePayload } from "@vtt/shared"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -24,6 +23,8 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { ImageDropzone } from "@/components/ui/image-dropzone"
+import { useUpload } from "@/hooks/useUpload"
+import { useScenes } from "../hooks/useScenes"
 
 const sceneSchema = z.object({
   title: z.string().min(1, "Scene name is required"),
@@ -39,19 +40,17 @@ type SceneFormOutput = z.output<typeof sceneSchema>
 
 interface CreateSceneDialogProps {
   campId: string
-  onCreate: (data: {
-    payload: Omit<CreateScenePayload, "backgroundUrl">
-    file: File
-  }) => void
   isVisible?: boolean
 }
 
 const CreateSceneDialog = ({
   campId,
-  onCreate,
   isVisible = true,
 }: CreateSceneDialogProps) => {
   const dialogCloseRef = useRef<HTMLButtonElement>(null)
+
+  const { createScene } = useScenes(campId)
+  const { mutateAsync: uploadImage } = useUpload()
 
   const form = useForm<SceneFormInput, unknown, SceneFormOutput>({
     resolver: zodResolver(sceneSchema),
@@ -63,20 +62,25 @@ const CreateSceneDialog = ({
     },
   })
 
-  const onSubmit = (data: SceneFormOutput) => {
+  const onSubmit = async (data: SceneFormOutput) => {
     if (!data.imageFile) return
 
-    onCreate({
-      payload: {
+    try {
+      const uploadResult = await uploadImage(data.imageFile)
+
+      createScene({
         gameId: campId,
         name: data.title,
+        backgroundUrl: uploadResult.url,
         gridSize: data.gridSize,
         dimensions: { width: 2000, height: 2000 },
         gridOffset: { x: 0, y: 0 },
-      },
-      file: data.imageFile,
-    })
-    dialogCloseRef.current?.click()
+      })
+
+      dialogCloseRef.current?.click()
+    } catch (error) {
+      console.error("Upload pipeline failed:", error)
+    }
   }
 
   return (
