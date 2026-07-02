@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
 import authenticatePlugin from './plugins/authenticate.js';
+import fastifyMultipart from '@fastify/multipart';
 
 export const fastify = Fastify({ logger: true });
 
@@ -23,6 +24,13 @@ await fastify.register(cors, {
 });
 
 await fastify.register(authenticatePlugin);
+
+fastify.register(fastifyMultipart, {
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50MB
+    files: 1,
+  },
+});
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

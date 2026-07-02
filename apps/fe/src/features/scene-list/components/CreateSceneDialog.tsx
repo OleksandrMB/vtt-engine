@@ -3,7 +3,7 @@ import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { Plus } from "lucide-react"
-import clsx from "clsx" // <-- Make sure to import clsx
+import clsx from "clsx"
 
 import type { CreateScenePayload } from "@vtt/shared"
 import { Button } from "@/components/ui/button"
@@ -39,7 +39,10 @@ type SceneFormOutput = z.output<typeof sceneSchema>
 
 interface CreateSceneDialogProps {
   campId: string
-  onCreate: (payload: CreateScenePayload) => void
+  onCreate: (data: {
+    payload: Omit<CreateScenePayload, "backgroundUrl">
+    file: File
+  }) => void
   isVisible?: boolean
 }
 
@@ -62,18 +65,17 @@ const CreateSceneDialog = ({
 
   const onSubmit = (data: SceneFormOutput) => {
     if (!data.imageFile) return
-    const tempImageUrl = URL.createObjectURL(data.imageFile)
 
-    const payload: CreateScenePayload = {
-      gameId: campId,
-      name: data.title,
-      backgroundUrl: tempImageUrl,
-      gridSize: data.gridSize,
-      dimensions: { width: 2000, height: 2000 },
-      gridOffset: { x: 0, y: 0 },
-    }
-
-    onCreate(payload)
+    onCreate({
+      payload: {
+        gameId: campId,
+        name: data.title,
+        gridSize: data.gridSize,
+        dimensions: { width: 2000, height: 2000 },
+        gridOffset: { x: 0, y: 0 },
+      },
+      file: data.imageFile,
+    })
     dialogCloseRef.current?.click()
   }
 

@@ -15,7 +15,7 @@ const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
 
 const SceneList = ({ campId }: { campId: string }) => {
   const [showFloatingButton, setShowFloatingButton] = useState(false)
-  const { scenes, isLoading, isError, createScene } = useScenes(campId)
+  const { scenes, isLoading, isError, createSceneWithMap } = useScenes(campId)
 
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -46,7 +46,7 @@ const SceneList = ({ campId }: { campId: string }) => {
       />
       <CreateSceneDialog
         campId={campId}
-        onCreate={createScene}
+        onCreate={createSceneWithMap}
         isVisible={showFloatingButton}
       />
     </div>
