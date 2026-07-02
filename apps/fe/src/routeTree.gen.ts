@@ -9,26 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as SignupIndexRouteImport } from './routes/signup/index'
-import { Route as SigninIndexRouteImport } from './routes/signin/index'
+import { Route as GuestRouteImport } from './routes/_guest'
+import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as ScenesIndexRouteImport } from './routes/scenes/index'
 import { Route as CampaignsIndexRouteImport } from './routes/campaigns/index'
+import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
+import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as ScenesSceneIdIndexRouteImport } from './routes/scenes/$sceneId/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const GuestRoute = GuestRouteImport.update({
+  id: '/_guest',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignupIndexRoute = SignupIndexRouteImport.update({
-  id: '/signup/',
-  path: '/signup/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SigninIndexRoute = SigninIndexRouteImport.update({
-  id: '/signin/',
-  path: '/signin/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScenesIndexRoute = ScenesIndexRouteImport.update({
@@ -41,6 +35,16 @@ const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
   path: '/campaigns/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuestSignupRoute = GuestSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => GuestRoute,
+} as any)
+const GuestLoginRoute = GuestLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => GuestRoute,
+} as any)
 const ScenesSceneIdIndexRoute = ScenesSceneIdIndexRouteImport.update({
   id: '/scenes/$sceneId/',
   path: '/scenes/$sceneId/',
@@ -48,87 +52,75 @@ const ScenesSceneIdIndexRoute = ScenesSceneIdIndexRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof GuestRouteWithChildren
+  '/login': typeof GuestLoginRoute
+  '/signup': typeof GuestSignupRoute
   '/campaigns/': typeof CampaignsIndexRoute
   '/scenes/': typeof ScenesIndexRoute
-  '/signin/': typeof SigninIndexRoute
-  '/signup/': typeof SignupIndexRoute
   '/scenes/$sceneId/': typeof ScenesSceneIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof GuestRouteWithChildren
+  '/login': typeof GuestLoginRoute
+  '/signup': typeof GuestSignupRoute
   '/campaigns': typeof CampaignsIndexRoute
   '/scenes': typeof ScenesIndexRoute
-  '/signin': typeof SigninIndexRoute
-  '/signup': typeof SignupIndexRoute
   '/scenes/$sceneId': typeof ScenesSceneIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_auth': typeof AuthRoute
+  '/_guest': typeof GuestRouteWithChildren
+  '/_guest/login': typeof GuestLoginRoute
+  '/_guest/signup': typeof GuestSignupRoute
   '/campaigns/': typeof CampaignsIndexRoute
   '/scenes/': typeof ScenesIndexRoute
-  '/signin/': typeof SigninIndexRoute
-  '/signup/': typeof SignupIndexRoute
   '/scenes/$sceneId/': typeof ScenesSceneIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/login'
+    | '/signup'
     | '/campaigns/'
     | '/scenes/'
-    | '/signin/'
-    | '/signup/'
     | '/scenes/$sceneId/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/campaigns'
-    | '/scenes'
-    | '/signin'
-    | '/signup'
-    | '/scenes/$sceneId'
+  to: '/' | '/login' | '/signup' | '/campaigns' | '/scenes' | '/scenes/$sceneId'
   id:
     | '__root__'
-    | '/'
+    | '/_auth'
+    | '/_guest'
+    | '/_guest/login'
+    | '/_guest/signup'
     | '/campaigns/'
     | '/scenes/'
-    | '/signin/'
-    | '/signup/'
     | '/scenes/$sceneId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
+  GuestRoute: typeof GuestRouteWithChildren
   CampaignsIndexRoute: typeof CampaignsIndexRoute
   ScenesIndexRoute: typeof ScenesIndexRoute
-  SigninIndexRoute: typeof SigninIndexRoute
-  SignupIndexRoute: typeof SignupIndexRoute
   ScenesSceneIdIndexRoute: typeof ScenesSceneIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_guest': {
+      id: '/_guest'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof GuestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/signup/': {
-      id: '/signup/'
-      path: '/signup'
-      fullPath: '/signup/'
-      preLoaderRoute: typeof SignupIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signin/': {
-      id: '/signin/'
-      path: '/signin'
-      fullPath: '/signin/'
-      preLoaderRoute: typeof SigninIndexRouteImport
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scenes/': {
@@ -145,6 +137,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampaignsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_guest/signup': {
+      id: '/_guest/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof GuestSignupRouteImport
+      parentRoute: typeof GuestRoute
+    }
+    '/_guest/login': {
+      id: '/_guest/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof GuestLoginRouteImport
+      parentRoute: typeof GuestRoute
+    }
     '/scenes/$sceneId/': {
       id: '/scenes/$sceneId/'
       path: '/scenes/$sceneId'
@@ -155,12 +161,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface GuestRouteChildren {
+  GuestLoginRoute: typeof GuestLoginRoute
+  GuestSignupRoute: typeof GuestSignupRoute
+}
+
+const GuestRouteChildren: GuestRouteChildren = {
+  GuestLoginRoute: GuestLoginRoute,
+  GuestSignupRoute: GuestSignupRoute,
+}
+
+const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
+  GuestRoute: GuestRouteWithChildren,
   CampaignsIndexRoute: CampaignsIndexRoute,
   ScenesIndexRoute: ScenesIndexRoute,
-  SigninIndexRoute: SigninIndexRoute,
-  SignupIndexRoute: SignupIndexRoute,
   ScenesSceneIdIndexRoute: ScenesSceneIdIndexRoute,
 }
 export const routeTree = rootRouteImport

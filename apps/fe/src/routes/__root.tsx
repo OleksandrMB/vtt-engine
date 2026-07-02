@@ -1,10 +1,12 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router"
+import { Outlet, createRootRouteWithContext } from "@tanstack/react-router"
 import SideRays from "@/components/ui/side-rays"
+import type { QueryClient } from "@tanstack/react-query"
 
-export const Route = createRootRoute({
-  component: RootComponent,
-})
-
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+  {
+    component: RootComponent,
+  }
+)
 function RootComponent() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-slate-950 text-slate-50">
@@ -24,9 +26,6 @@ function RootComponent() {
         />
       </div>
 
-      {/* 3. Content Layer:
-        'relative z-10' pulls your actual app content to the front, over the rays.
-      */}
       <div className="relative z-10 flex min-h-screen flex-col">
         <Outlet />
       </div>

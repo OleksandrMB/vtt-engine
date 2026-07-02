@@ -3,7 +3,8 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@vtt/shared": ["./schemas/index.ts"]
+      "@vtt/shared": ["./schemas/index.ts"],
+      "@vtt/db": ["./db/index.ts"]
     }
   },
   "include": ["."]

@@ -2,7 +2,7 @@ import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -17,9 +17,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "../hooks/useAuth"
 
 const registerSchema = z.object({
-  name: z.string().min(2, "Your name should contain more than 2 characters"),
+  userName: z
+    .string()
+    .min(2, "Your name should contain more than 2 characters"),
   email: z.email("Enter valid email"),
   password: z.string().min(8, "Password should contain more than 8 symbols"),
 })
@@ -27,17 +30,23 @@ const registerSchema = z.object({
 type RegisterFormData = z.infer<typeof registerSchema>
 
 export default function SignUp() {
+  const { signUp, error, isLoading } = useAuth()
+
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
-      name: "",
+      userName: "",
       email: "",
       password: "",
     },
   })
 
-  const onSubmit = (data: RegisterFormData) => {
-    console.log(data)
+  const onSubmit = async (data: RegisterFormData) => {
+    try {
+      await signUp(data)
+    } catch (err) {
+      console.error("Login failed", err)
+    }
   }
 
   return (
@@ -56,7 +65,7 @@ export default function SignUp() {
           <form id="register-form" onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
               <Controller
-                name="name"
+                name="userName"
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
@@ -122,6 +131,7 @@ export default function SignUp() {
 
         <CardFooter className="flex w-full flex-col gap-4 px-6 pt-4 pb-12 sm:items-center sm:justify-between sm:p-6 sm:pt-0">
           <Button
+            disabled={isLoading}
             type="submit"
             form="register-form"
             className="h-12 w-full! text-base sm:h-10 sm:w-auto sm:text-sm"
@@ -133,28 +143,30 @@ export default function SignUp() {
             <p className="text-center text-sm font-normal text-muted-foreground">
               Already a member?
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-12 w-full justify-center"
-              onClick={() => console.log("Navigate to login")}
+            <a
+              href="/login"
+              className={
+                (buttonVariants({ variant: "outline", size: "sm" }),
+                "h-12 w-full justify-center")
+              }
             >
               Log In
-            </Button>
+            </a>
           </div>
 
           <div className="hidden sm:block">
-            <Button
-              variant="link"
-              type="button"
-              className="h-auto justify-start p-0 text-sm font-normal text-muted-foreground hover:text-primary"
-              onClick={() => console.log("Navigate to login")}
+            <a
+              href="/login"
+              className={
+                (buttonVariants({ variant: "link", size: "sm" }),
+                "h-auto justify-start p-0 text-sm font-normal text-muted-foreground hover:text-primary")
+              }
             >
               Already signed up?{" "}
               <span className="ml-1 font-semibold text-primary underline underline-offset-4">
                 Log in
               </span>
-            </Button>
+            </a>
           </div>
         </CardFooter>
       </Card>

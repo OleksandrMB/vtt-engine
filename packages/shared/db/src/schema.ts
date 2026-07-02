@@ -1,13 +1,5 @@
 import { pgTable, uuid, text, bigint, timestamp, jsonb, primaryKey } from 'drizzle-orm/pg-core';
 
-export const users = pgTable('user', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  username: text('username').notNull(),
-  email: text('email').notNull().unique(),
-  passwordHash: text('password_hash').notNull(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-});
-
 export const games = pgTable('game', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
@@ -43,3 +35,23 @@ export const scenes = pgTable('scene', {
   gridSize: bigint('grid_size', { mode: 'number' }).notNull(),
   gridOffset: jsonb('grid_offset').$type<{ x: number; y: number }>().notNull(),
 });
+
+export const users = pgTable('users', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull().unique(),
+  userName: text('user_name').notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export const sessions = pgTable('sessions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
+
+export type User = typeof users.$inferSelect;
+export type Session = typeof sessions.$inferSelect;

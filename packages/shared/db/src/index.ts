@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import * as schema from './schema';
+import * as schema from './schema.js';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL!,
@@ -10,5 +10,5 @@ const pool = new Pool({
 export const db = drizzle(pool, { schema });
 
 export * from './schema.js';
-export { gameMembers, games, scenes } from './schema';
-export * from 'drizzle-orm';
+export { gameMembers, games, scenes, sessions, users } from './schema.js';
+export { eq, and, gt, or, countDistinct } from 'drizzle-orm';

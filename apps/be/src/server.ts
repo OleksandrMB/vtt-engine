@@ -1,20 +1,28 @@
 import Fastify from 'fastify';
 import fastifyWebsocket from '@fastify/websocket';
+import fastifyCookie from '@fastify/cookie';
 import cors from '@fastify/cors';
-
 import fastifyAutoload from '@fastify/autoload';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 
-export const fastify = Fastify({
-  logger: true,
+import authenticatePlugin from './plugins/authenticate.js';
+
+export const fastify = Fastify({ logger: true });
+
+await fastify.register(fastifyCookie, {
+  secret: process.env.COOKIE_SECRET ?? 'change-me-in-production',
+  hook: 'onRequest',
 });
 
 await fastify.register(fastifyWebsocket);
 
 await fastify.register(cors, {
-  origin: '*', // In production, you will change this to 'http://localhost:5173'
+  origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
+  credentials: true,
 });
+
+await fastify.register(authenticatePlugin);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

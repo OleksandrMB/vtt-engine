@@ -2,7 +2,7 @@ import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -111,28 +111,30 @@ export default function SignIn() {
             <p className="text-center text-sm font-normal text-muted-foreground">
               Haven't registered yet?
             </p>
-            <Button
-              type="button"
-              variant="outline"
-              className="h-12 w-full justify-center"
-              onClick={() => console.log("Navigate to login")}
+            <a
+              href="/signup"
+              className={
+                (buttonVariants({ variant: "outline", size: "sm" }),
+                "h-12 w-full justify-center")
+              }
             >
               Sign Up
-            </Button>
+            </a>
           </div>
 
           <div className="hidden sm:block">
-            <Button
-              variant="link"
-              type="button"
-              className="h-auto justify-start p-0 text-sm font-normal text-muted-foreground hover:text-primary"
-              onClick={() => console.log("Navigate to login")}
+            <a
+              href="/signup"
+              className={
+                (buttonVariants({ variant: "link", size: "sm" }),
+                "h-auto justify-start p-0 text-sm font-normal text-muted-foreground hover:text-primary")
+              }
             >
               Haven't registered yet?{" "}
               <span className="ml-1 font-semibold text-primary underline underline-offset-4">
                 Sign Up
               </span>
-            </Button>
+            </a>
           </div>
         </CardFooter>
       </Card>
