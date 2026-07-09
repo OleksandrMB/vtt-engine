@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Users, Grid3X3, Maximize, MoreHorizontal } from "lucide-react"
 import type { SceneSummary } from "@vtt/shared"
+import { Link, useParams } from "@tanstack/react-router"
 
 type SceneCardProps = {
   scene: SceneSummary
@@ -22,8 +23,17 @@ export const SceneCard = ({ scene }: SceneCardProps) => {
   const { width, height, gridSize, tokenCount, gridCols, gridRows } =
     deriveSceneMetrics(scene)
 
+  const { campId } = useParams({ strict: false })
+
   return (
-    <div className="group relative flex h-85 cursor-pointer flex-col overflow-hidden rounded-xl border border-white/6 bg-[#09090b] shadow-lg transition-all duration-500 hover:-translate-y-1 hover:border-white/12 hover:shadow-2xl hover:shadow-black/60">
+    <Link
+      to="/campaigns/$campId/scenes/$sceneId"
+      params={{
+        campId: campId as string,
+        sceneId: scene.id,
+      }}
+      className="group relative flex h-85 cursor-pointer flex-col overflow-hidden rounded-xl border border-white/6 bg-[#09090b] shadow-lg transition-all duration-500 hover:-translate-y-1 hover:border-white/12 hover:shadow-2xl hover:shadow-black/60"
+    >
       <SceneBackground
         url={scene.backgroundUrl}
         name={scene.name}
@@ -40,7 +50,7 @@ export const SceneCard = ({ scene }: SceneCardProps) => {
         gridRows={gridRows}
         gridSize={gridSize}
       />
-    </div>
+    </Link>
   )
 }
 

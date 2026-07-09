@@ -10,6 +10,8 @@ import {
 import { SceneCard } from "./components/SceneCard"
 import { SceneToolbar } from "@/components/ui/SceneToolbar"
 import { SceneListCard } from "./components/SceneListCard"
+import { useViewMode } from "@/hooks/useViewMode"
+import { CollectionView, type ViewMode } from "@/components/ui/CollectionView"
 
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
 
@@ -19,7 +21,7 @@ const SceneList = ({ campId }: { campId: string }) => {
 
   const [searchQuery, setSearchQuery] = useState("")
 
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
+  const { viewMode, setViewMode } = useViewMode("scenes-view-mode")
 
   useEffect(() => {
     const handleScroll = () =>
@@ -33,10 +35,7 @@ const SceneList = ({ campId }: { campId: string }) => {
       <SceneHeroBanner sceneCount={12} activeCount={4} playerCount={6} />
 
       <div className="mb-8">
-        <SceneToolbar
-          onSearch={(query) => setSearchQuery(query)}
-          onViewChange={(mode) => setViewMode(mode)}
-        />
+        <SceneToolbar onSearch={setSearchQuery} onViewChange={setViewMode} />
       </div>
       <SceneGrid
         viewMode={viewMode}
@@ -123,11 +122,12 @@ const SceneHeroBanner = ({
     </div>
   )
 }
+
 type SceneGridProps = {
   scenes: ReturnType<typeof useScenes>["scenes"]
   isLoading: boolean
   isError: boolean
-  viewMode: "grid" | "list"
+  viewMode: ViewMode
 }
 
 const SceneGrid = ({
@@ -135,33 +135,29 @@ const SceneGrid = ({
   isLoading,
   isError,
   viewMode,
-}: SceneGridProps) => (
-  <>
-    {isLoading &&
-      Array.from({ length: 6 }).map((_, i) => <SceneSkeleton key={i} />)}
-
-    {isError && <SceneErrorState />}
-
-    {!isLoading && !isError && scenes.length === 0 && <SceneEmptyState />}
-
-    {!isLoading && !isError && (
-      <div
-        className={
-          viewMode === "grid"
-            ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            : "flex flex-col gap-3"
-        }
-      >
-        {scenes.map((scene) =>
-          viewMode === "grid" ? (
-            <SceneCard key={scene.id} scene={scene} />
-          ) : (
-            <SceneListCard key={scene.id} scene={scene} />
-          )
-        )}
+}: SceneGridProps) => {
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <SceneSkeleton key={i} />
+        ))}
       </div>
-    )}
-  </>
-)
+    )
+  }
+
+  if (isError) return <SceneErrorState />
+  if (scenes.length === 0) return <SceneEmptyState />
+
+  return (
+    <CollectionView
+      items={scenes}
+      viewMode={viewMode}
+      keyExtractor={(scene) => scene.id}
+      renderGridItem={(scene) => <SceneCard scene={scene} />}
+      renderListItem={(scene) => <SceneListCard scene={scene} />}
+    />
+  )
+}
 
 export default SceneList

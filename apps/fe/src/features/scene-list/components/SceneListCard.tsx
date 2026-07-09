@@ -1,5 +1,6 @@
 import { Users, Grid3X3, MoreHorizontal } from "lucide-react"
 import type { SceneSummary } from "@vtt/shared"
+import { Link, useParams } from "@tanstack/react-router"
 
 type SceneListCardProps = {
   scene: SceneSummary
@@ -7,12 +8,19 @@ type SceneListCardProps = {
 }
 
 export const SceneListCard = ({ scene, onClick }: SceneListCardProps) => {
+  const { campId } = useParams({ strict: false })
+
   const width = scene.dimensions?.width ?? 0
   const height = scene.dimensions?.height ?? 0
   const tokenCount = scene.tokenCount ?? 0
 
   return (
-    <div
+    <Link
+      to="/campaigns/$campId/scenes/$sceneId"
+      params={{
+        campId: campId as string,
+        sceneId: scene.id,
+      }}
       role="button"
       tabIndex={0}
       aria-label={`Open scene: ${scene.name}`}
@@ -56,6 +64,6 @@ export const SceneListCard = ({ scene, onClick }: SceneListCardProps) => {
       >
         <MoreHorizontal className="size-4" />
       </button>
-    </div>
+    </Link>
   )
 }
