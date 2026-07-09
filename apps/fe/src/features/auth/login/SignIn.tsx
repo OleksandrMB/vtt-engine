@@ -17,6 +17,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useAuth } from "../hooks/useAuth"
 
 const loginSchema = z.object({
   email: z.email("Account with that email doesn't exist"),
@@ -26,6 +27,8 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>
 
 export default function SignIn() {
+  const { signIn, error, isLoading } = useAuth()
+
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -34,8 +37,12 @@ export default function SignIn() {
     },
   })
 
-  const onSubmit = (data: LoginFormData) => {
-    console.log(data)
+  const onSubmit = async (data: LoginFormData) => {
+    try {
+      await signIn(data)
+    } catch (err) {
+      console.error("Login failed", err)
+    }
   }
 
   return (
@@ -100,6 +107,7 @@ export default function SignIn() {
 
         <CardFooter className="flex w-full flex-col gap-4 px-6 pt-4 pb-12 sm:items-center sm:justify-between sm:p-6 sm:pt-0">
           <Button
+            disabled={isLoading}
             type="submit"
             form="login-form"
             className="h-12 w-full! text-base sm:h-10 sm:w-auto sm:text-sm"

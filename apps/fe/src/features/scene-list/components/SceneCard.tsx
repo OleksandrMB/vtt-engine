@@ -110,7 +110,6 @@ const SceneFooter = ({
   <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col">
     <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/70 to-transparent" />
 
-    {/* px-4 matches the mx-4 on the pill so title and pill edges are flush */}
     <div className="px-4 pt-20 pb-2.5">
       <h2 className="truncate font-serif text-[1.35rem] font-bold tracking-tight text-white drop-shadow">
         {name}
