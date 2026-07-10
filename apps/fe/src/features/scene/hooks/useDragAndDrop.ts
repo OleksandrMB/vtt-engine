@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { TokenData } from "../types"
-import { useScene } from "../store"
+import { useSceneStore } from "../store"
 
 export default function DragAndDrop(token: TokenData) {
   const [currentMouse, setCurrentMouse] = useState({ x: 0, y: 0 })
@@ -36,7 +36,7 @@ export default function DragAndDrop(token: TokenData) {
   }
 
   const updatePositionGrid = ({ x, y }: { x: number; y: number }) => {
-    const currentMode = useScene.getState().settings.mode
+    const currentMode = useSceneStore.getState().settings.mode
     let finalPosition = { x: 0, y: 0 }
 
     if (currentMode === "free") {
@@ -55,7 +55,7 @@ export default function DragAndDrop(token: TokenData) {
       }
     }
 
-    useScene.getState().updateTokenPosition(token.id, finalPosition)
+    useSceneStore.getState().updateTokenPosition(token.id, finalPosition)
   }
 
   return {

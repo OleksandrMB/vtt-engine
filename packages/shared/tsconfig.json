@@ -4,7 +4,8 @@
     "baseUrl": ".",
     "paths": {
       "@vtt/shared": ["./schemas/index.ts"],
-      "@vtt/db": ["./db/index.ts"]
+      "@vtt/db": ["./db/src/index.ts"],
+      "@vtt/db/schema": ["./db/src/schema.ts"]
     }
   },
   "include": ["."]

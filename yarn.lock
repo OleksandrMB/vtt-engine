@@ -2840,7 +2840,7 @@ __metadata:
     "@types/node": "npm:^20.0.0"
     "@types/uuid": "npm:^11.0.0"
     "@vtt/db": "workspace:*"
-    "@vtt/shared": "npm:*"
+    "@vtt/shared": "workspace:*"
     argon2: "npm:^0.44.0"
     ext-name: "npm:^5.0.0"
     fastify: "npm:^5.0.0"
@@ -2867,7 +2867,8 @@ __metadata:
     "@types/react": "npm:^19.2.14"
     "@types/react-dom": "npm:^19.2.3"
     "@vitejs/plugin-react": "npm:^5.2.0"
-    "@vtt/shared": "npm:*"
+    "@vtt/db": "workspace:*"
+    "@vtt/shared": "workspace:*"
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
     eslint: "npm:^9.39.4"
@@ -3997,7 +3998,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@vtt/shared@npm:*, @vtt/shared@workspace:packages/shared":
+"@vtt/shared@workspace:*, @vtt/shared@workspace:packages/shared":
   version: 0.0.0-use.local
   resolution: "@vtt/shared@workspace:packages/shared"
   dependencies:
