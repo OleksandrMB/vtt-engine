@@ -1,4 +1,3 @@
-// features/scene/components/Token.tsx
 import { useRef, type PointerEvent } from "react"
 import { useSceneStore } from "@/features/scene/store"
 
@@ -69,7 +68,7 @@ export function Token({ id }: { id: string }) {
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      className="absolute rounded-full border-2 border-white/70 bg-cover bg-center shadow-md"
+      className="absolute z-20 rounded-full border-2 border-white/70 bg-cover bg-center shadow-md"
       style={{
         left: token.x,
         top: token.y,

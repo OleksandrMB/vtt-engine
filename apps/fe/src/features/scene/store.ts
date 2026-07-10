@@ -1,19 +1,7 @@
-import type { Token } from "@vtt/db/schema"
 import { create, type StateCreator } from "zustand"
+import type { Token, Scene, SceneWithTokens } from "@vtt/shared"
 
 export type SceneMode = "grid" | "free"
-
-export interface SceneMeta {
-  id: string
-
-  backgroundUrl: string
-
-  dimensions: { width: number; height: number }
-
-  gridSize: number
-
-  gridOffset: { x: number; y: number }
-}
 
 export interface SceneSettings {
   mode: SceneMode
@@ -21,85 +9,69 @@ export interface SceneSettings {
 
 export interface Camera {
   x: number
-
   y: number
-
   zoom: number
 }
 
 interface SceneStore {
-  scene: SceneMeta | null
-
+  scene: Scene | null
   tokens: Token[]
-
   settings: SceneSettings
-
   camera: Camera
-
   selectedTokenId: string | null
-
   currentUserId: string | null
-
   isGM: boolean
 
   initializeScene: (params: {
-    scene: SceneMeta
-
-    tokens: Token[]
-
-    settings: SceneSettings
-
-    currentUserId: string
-
+    scene: SceneWithTokens
     isGM: boolean
+    currentUserId: string
+    settings?: SceneSettings
   }) => void
+
+  resetScene: () => void
 
   updateSettings: <K extends keyof SceneSettings>(
     key: K,
-
     value: SceneSettings[K]
   ) => void
 
   updateTokenPosition: (id: string, pos: { x: number; y: number }) => void
-
   setCamera: (patch: Partial<Camera>) => void
-
   selectToken: (id: string | null) => void
-
   canControlToken: (token: Token) => boolean
 }
 
 const defaultCamera: Camera = { x: 0, y: 0, zoom: 1 }
 
-const storeSetup: StateCreator<SceneStore> = (set, get) => ({
+const initialState = {
   scene: null,
-
   tokens: [],
-
-  settings: { mode: "grid" },
-
+  settings: { mode: "grid" as SceneMode },
   camera: defaultCamera,
-
   selectedTokenId: null,
-
   currentUserId: null,
-
   isGM: false,
+}
 
-  initializeScene: ({ scene, tokens, settings, currentUserId, isGM }) =>
-    set({
-      scene,
+const storeSetup: StateCreator<SceneStore> = (set, get) => ({
+  ...initialState,
 
+  initializeScene: ({ scene, currentUserId, settings, isGM }) => {
+    const { tokens, ...sceneData } = scene
+
+    set((state) => ({
+      scene: sceneData as Scene,
       tokens,
-
-      settings,
-
-      currentUserId,
-
       isGM,
-
+      currentUserId,
+      settings: settings ?? state.settings,
       camera: defaultCamera,
-    }),
+      selectedTokenId: null,
+    }))
+  },
+
+  resetScene: () => set({ ...initialState }),
 
   updateSettings: (key, value) =>
     set((state) => ({ settings: { ...state.settings, [key]: value } })),
@@ -120,7 +92,7 @@ const storeSetup: StateCreator<SceneStore> = (set, get) => ({
 
   canControlToken: (token) => {
     const { isGM, currentUserId } = get()
-
+    if (!currentUserId) return false
     return isGM || token.controlledBy === currentUserId
   },
 })

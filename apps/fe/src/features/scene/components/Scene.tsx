@@ -1,4 +1,3 @@
-// features/scene/components/Scene.tsx
 import { Button } from "@/components/ui/button"
 import { useSceneStore } from "@/features/scene/store"
 import { SceneCanvas } from "./SceneCanvas"

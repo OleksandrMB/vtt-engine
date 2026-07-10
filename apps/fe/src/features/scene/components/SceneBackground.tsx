@@ -7,9 +7,9 @@ export function SceneBackground() {
   return (
     <img
       src={scene.backgroundUrl}
-      alt=""
+      alt="scene-bg"
       draggable={false}
-      className="pointer-events-none absolute top-0 left-0 select-none"
+      className="pointer-events-none absolute top-0 left-0 max-w-none select-none"
       style={{ width: scene.dimensions.width, height: scene.dimensions.height }}
     />
   )

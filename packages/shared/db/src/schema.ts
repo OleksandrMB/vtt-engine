@@ -48,9 +48,6 @@ export const scenes = pgTable('scene', {
   gridOffset: jsonb('grid_offset').$type<{ x: number; y: number }>().notNull(),
 });
 
-export type Scene = typeof scenes.$inferSelect;
-export type SceneInsert = typeof scenes.$inferInsert;
-
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
   email: text('email').notNull().unique(),
@@ -68,7 +65,6 @@ export const sessions = pgTable('sessions', {
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
 
-export type User = typeof users.$inferSelect;
 export type Session = typeof sessions.$inferSelect;
 
 export const tokens = pgTable(
@@ -107,6 +103,3 @@ export const tokens = pgTable(
     index('token_updated_idx').on(table.sceneId, table.updatedAt),
   ]
 );
-
-export type Token = typeof tokens.$inferSelect;
-export type TokenInsert = typeof tokens.$inferInsert;

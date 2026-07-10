@@ -1,10 +1,9 @@
 import { CreateSceneSchema } from '@vtt/shared';
-
 import z from 'zod';
 import { FastifyInstance } from 'fastify';
 import { and, count, db, eq, gameMembers, scenes, scenes as scenesDb, tokens } from '@vtt/db';
 
-export default async function sceneRoutes(fastify: FastifyInstance) {
+export default async function scenesRoutes(fastify: FastifyInstance) {
   fastify.register(async (protectedRoutes) => {
     protectedRoutes.addHook('preHandler', fastify.authenticate);
 
@@ -89,20 +88,10 @@ export default async function sceneRoutes(fastify: FastifyInstance) {
           .limit(1);
 
         if (!membership) {
-          return reply.status(404).send({
-            error: 'Not Found',
-            message: 'Scene not found.',
-          });
+          return reply.status(404).send({ error: 'Not Found', message: 'Scene not found.' });
         }
 
-        // if (membership.role !== 'GM') {
-        //   return reply.status(403).send({
-        //     error: 'Forbidden',
-        //     message: 'Only the Game Master can view the scene list.',
-        //   });
-        // }
-
-        const rawScene = await db
+        const [scene] = await db
           .select({
             id: scenesDb.id,
             gameId: scenesDb.gameId,
@@ -111,28 +100,34 @@ export default async function sceneRoutes(fastify: FastifyInstance) {
             dimensions: scenesDb.dimensions,
             gridSize: scenesDb.gridSize,
             gridOffset: scenesDb.gridOffset,
-            tokenCount: count(tokens.id),
           })
           .from(scenesDb)
-          .leftJoin(tokens, eq(scenesDb.id, tokens.sceneId))
           .where(and(eq(scenesDb.gameId, gameId), eq(scenesDb.id, sceneId)))
-          .groupBy(scenesDb.id);
+          .limit(1);
 
-        if (!rawScene.length) {
-          return reply.status(404).send({
-            error: 'Not Found',
-            message: 'Scene not found.',
-          });
+        if (!scene) {
+          return reply.status(404).send({ error: 'Not Found', message: 'Scene not found.' });
         }
 
-        return { success: true, scene: rawScene[0] };
+        const isGM = membership.role === 'GM';
+        const tokenRows = await db.select().from(tokens).where(eq(tokens.sceneId, sceneId));
+
+        const visibleTokens = isGM ? tokenRows : tokenRows.filter((t) => t.layer !== 'gm');
+
+        return {
+          success: true,
+          data: {
+            scene: { ...scene, tokens: visibleTokens },
+            isGM,
+          },
+        };
       } catch (dbError) {
         request.log.error(dbError);
         return reply.status(500).send({ error: 'Failed to fetch scene' });
       }
     });
 
-    protectedRoutes.post('/api/scene', async (request, reply) => {
+    protectedRoutes.post('/api/scenes', async (request, reply) => {
       const { data: scene, error, success } = CreateSceneSchema.safeParse(request.body);
       if (!success) {
         return reply.status(400).send({ error: 'Invalid Scene Data', details: error });

@@ -4910,6 +4910,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"drizzle-zod@npm:^0.8.3":
+  version: 0.8.3
+  resolution: "drizzle-zod@npm:0.8.3"
+  peerDependencies:
+    drizzle-orm: ">=0.36.0"
+    zod: ^3.25.0 || ^4.0.0
+  checksum: 10c0/653e5c59d73e32dba5fafb24691101c88ff9071a1dd85e0f96374764afb25d0b381dd9410e8dd39ece7ab81477e58e991f998d48cf44b41cc7380cfd361fc15d
+  languageName: node
+  linkType: hard
+
 "dunder-proto@npm:^1.0.1":
   version: 1.0.1
   resolution: "dunder-proto@npm:1.0.1"
@@ -9513,6 +9523,7 @@ __metadata:
     "@types/ws": "npm:^8.18.1"
     dotenv: "npm:^17.4.2"
     drizzle-kit: "npm:^0.31.10"
+    drizzle-zod: "npm:^0.8.3"
     ogl: "npm:^1.0.11"
     pg: "npm:^8.22.0"
     prettier: "npm:^3.7.4"
