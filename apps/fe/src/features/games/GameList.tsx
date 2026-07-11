@@ -1,42 +1,34 @@
 import { useEffect, useState } from "react"
 import { Swords } from "lucide-react"
-
 import { GameToolbar } from "@/components/ui/GameToolbar"
-
-import { GameCard } from "./components/GameCard"
-import { GameListCard } from "./components/GameListCard"
-import CreateGameDialog from "./components/CreateGameDialog"
 import {
   GameSkeleton,
   GameEmptyState,
   GameErrorState,
 } from "./components/GameStates"
 import { useGames } from "./hooks/useGames"
-import type { GameWithStats } from "@vtt/shared"
+import CreateGameDialog from "./components/CreateGameDialog"
+import { GameCardItem } from "./components/GameCardItem"
 
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
-const SKELETON_COUNT = 6
-
-type ViewMode = "grid" | "list"
 
 const GameList = () => {
   const [searchQuery, setSearchQuery] = useState("")
-  const [viewMode, setViewMode] = useState<ViewMode>("grid")
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [showFloatingButton, setShowFloatingButton] = useState(false)
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
-
   const { games, isLoading, isError, createGame } = useGames()
+
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   useEffect(() => {
     const handleScroll = () =>
       setShowFloatingButton(window.scrollY > FLOATING_BUTTON_SCROLL_THRESHOLD)
-
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  const filteredGames = games.filter((game: GameWithStats) =>
-    game.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredGames = games.filter((g) =>
+    g.name.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
   return (
@@ -47,7 +39,7 @@ const GameList = () => {
         <GameToolbar
           onSearch={setSearchQuery}
           onViewChange={setViewMode}
-          onCreateGame={() => setIsCreateDialogOpen(true)}
+          onCreateGame={() => setDialogOpen(true)}
         />
       </div>
 
@@ -57,11 +49,10 @@ const GameList = () => {
         isError={isError}
         viewMode={viewMode}
       />
-
       <CreateGameDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
         onCreate={createGame}
-        open={isCreateDialogOpen}
-        onOpenChange={setIsCreateDialogOpen}
         isVisible={showFloatingButton}
       />
     </div>
@@ -74,8 +65,9 @@ type GamePageHeaderProps = {
 
 const GamePageHeader = ({ gameCount }: GamePageHeaderProps) => (
   <div className="mb-8 flex items-start justify-between gap-4">
+    {/* Left: title + meta */}
     <div className="flex items-center gap-3.5">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
         <Swords className="size-5 text-white/50" />
       </div>
       <div>
@@ -93,21 +85,17 @@ const GamePageHeader = ({ gameCount }: GamePageHeaderProps) => (
 )
 
 type GameGridProps = {
-  games: GameWithStats[]
+  games: ReturnType<typeof useGames>["games"]
   isLoading: boolean
   isError: boolean
-  viewMode: ViewMode
+  viewMode: "grid" | "list"
 }
 
 const GameGrid = ({ games, isLoading, isError, viewMode }: GameGridProps) => (
   <>
     {isLoading &&
-      Array.from({ length: SKELETON_COUNT }).map((_, i) => (
-        <GameSkeleton key={i} />
-      ))}
-
+      Array.from({ length: 6 }).map((_, i) => <GameSkeleton key={i} />)}
     {isError && <GameErrorState />}
-
     {!isLoading && !isError && games.length === 0 && <GameEmptyState />}
 
     {!isLoading && !isError && games.length > 0 && (
@@ -118,13 +106,9 @@ const GameGrid = ({ games, isLoading, isError, viewMode }: GameGridProps) => (
             : "flex flex-col gap-3"
         }
       >
-        {games.map((game) =>
-          viewMode === "grid" ? (
-            <GameCard key={game.id} game={game} />
-          ) : (
-            <GameListCard key={game.id} game={game} />
-          )
-        )}
+        {games.map((game) => (
+          <GameCardItem key={game.id} game={game} viewMode={viewMode} />
+        ))}
       </div>
     )}
   </>
