@@ -75,7 +75,7 @@ type GamePageHeaderProps = {
 const GamePageHeader = ({ gameCount }: GamePageHeaderProps) => (
   <div className="mb-8 flex items-start justify-between gap-4">
     <div className="flex items-center gap-3.5">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05]">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
         <Swords className="size-5 text-white/50" />
       </div>
       <div>

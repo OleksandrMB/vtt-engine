@@ -6,6 +6,8 @@ import { SceneGrid } from "./SceneGrid"
 import { TokenLayer } from "./TokenLayer"
 import { useScene } from "../hooks/useScene"
 
+import { useGameSocket } from "../hooks/useGameSocket"
+
 export default function Scene({
   campId,
   sceneId,
@@ -13,7 +15,8 @@ export default function Scene({
   campId: string
   sceneId: string
 }) {
-  const {} = useScene(campId, sceneId)
+  useScene(campId, sceneId)
+  const {} = useGameSocket(sceneId)
   const mode = useSceneStore((s) => s.settings.mode)
   const updateSettings = useSceneStore((s) => s.updateSettings)
 
