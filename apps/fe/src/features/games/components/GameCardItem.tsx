@@ -28,7 +28,7 @@ export const GameCardItem = ({ game, viewMode }: GameCardItemProps) => {
         open={renameOpen}
         onOpenChange={setRenameOpen}
         initialValue={game.name}
-        onRename={() => console.log("new nigga")}
+        onRename={() => console.log("new campaign")}
       />
 
       <DeleteDialog

@@ -7,11 +7,10 @@ import {
   SceneErrorState,
   SceneSkeleton,
 } from "./components/SceneStates"
-import { SceneCard } from "./components/SceneCard"
 import { SceneToolbar } from "@/components/ui/SceneToolbar"
-import { SceneListCard } from "./components/SceneListCard"
 import { useViewMode } from "@/hooks/useViewMode"
 import { CollectionView, type ViewMode } from "@/components/ui/CollectionView"
+import { SceneCardItem } from "./components/SceneCardItem"
 
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
 
@@ -87,7 +86,7 @@ const SceneHeroBanner = ({
         <p className="mt-3 text-[15px] leading-relaxed text-white/50">
           All your worlds, battlemaps, and environments.
           <br />
-          Create, manage, and continue your legendary campaigns.
+          Create, manage, and continue your legendary fights and adventures.
         </p>
 
         <button
@@ -154,8 +153,12 @@ const SceneGrid = ({
       items={scenes}
       viewMode={viewMode}
       keyExtractor={(scene) => scene.id}
-      renderGridItem={(scene) => <SceneCard scene={scene} />}
-      renderListItem={(scene) => <SceneListCard scene={scene} />}
+      renderGridItem={(scene) => (
+        <SceneCardItem scene={scene} viewMode="grid" />
+      )}
+      renderListItem={(scene) => (
+        <SceneCardItem scene={scene} viewMode="list" />
+      )}
     />
   )
 }

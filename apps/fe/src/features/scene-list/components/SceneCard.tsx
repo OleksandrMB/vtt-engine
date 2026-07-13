@@ -1,10 +1,29 @@
 import { useState } from "react"
-import { Users, Grid3X3, Maximize, MoreHorizontal } from "lucide-react"
+import {
+  Users,
+  Grid3X3,
+  Maximize,
+  MoreHorizontal,
+  Pencil,
+  Copy,
+  Trash2,
+} from "lucide-react"
 import type { SceneSummary } from "@vtt/shared"
 import { Link, useParams } from "@tanstack/react-router"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 
 type SceneCardProps = {
   scene: SceneSummary
+  onRename?: () => void
+  onDuplicate?: () => void
+  onDelete?: () => void
 }
 
 const deriveSceneMetrics = (scene: SceneSummary) => {
@@ -18,7 +37,12 @@ const deriveSceneMetrics = (scene: SceneSummary) => {
   return { width, height, gridSize, tokenCount, gridCols, gridRows }
 }
 
-export const SceneCard = ({ scene }: SceneCardProps) => {
+export const SceneCard = ({
+  scene,
+  onRename,
+  onDuplicate,
+  onDelete,
+}: SceneCardProps) => {
   const [imgError, setImgError] = useState(false)
   const { width, height, gridSize, tokenCount, gridCols, gridRows } =
     deriveSceneMetrics(scene)
@@ -40,7 +64,12 @@ export const SceneCard = ({ scene }: SceneCardProps) => {
         hasError={imgError}
         onError={() => setImgError(true)}
       />
-      <SceneActionsMenu />
+      <SceneActionsMenu
+        sceneName={scene.name}
+        onRename={onRename}
+        onDuplicate={onDuplicate}
+        onDelete={onDelete}
+      />
       <SceneFooter
         name={scene.name}
         width={width}
@@ -86,17 +115,74 @@ const SceneBackground = ({
   </div>
 )
 
-const SceneActionsMenu = () => (
-  <div className="absolute top-3.5 right-3.5 z-20">
-    <button
-      className="flex size-8.5 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.07] text-white/70 backdrop-blur-xl transition-all duration-200 hover:bg-white/[0.14] hover:text-white"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <MoreHorizontal className="size-4" />
-      <span className="sr-only">More options</span>
-    </button>
-  </div>
-)
+type SceneActionsMenuProps = {
+  sceneName: string
+  onRename?: () => void
+  onDuplicate?: () => void
+  onDelete?: () => void
+}
+
+const SceneActionsMenu = ({
+  onRename,
+  onDuplicate,
+  onDelete,
+}: SceneActionsMenuProps) => {
+  const openNextTick = (callback?: () => void) => () => {
+    setTimeout(() => callback?.(), 0)
+  }
+
+  return (
+    <div className="absolute top-3.5 right-3.5 z-20">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          className="flex size-8.5 items-center justify-center rounded-[10px] border border-white/12 bg-white/[0.07] text-white/70 backdrop-blur-xl transition-all duration-200 hover:bg-white/[0.14] hover:text-white data-popup-open:bg-white/[0.14] data-popup-open:text-white"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+          }}
+        >
+          <MoreHorizontal className="size-4" />
+          <span className="sr-only">More options</span>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuPortal>
+          <DropdownMenuContent
+            align="end"
+            sideOffset={6}
+            onClick={(e) => e.stopPropagation()}
+            className="z-50 min-w-44 overflow-hidden rounded-xl border border-white/12 bg-[#0f0f12]/95 p-1 shadow-2xl shadow-black/60 backdrop-blur-xl data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+          >
+            <DropdownMenuItem
+              onClick={openNextTick(onRename)}
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-white/80 transition-colors outline-none data-highlighted:bg-white/8 data-highlighted:text-white"
+            >
+              <Pencil className="size-3.5 text-white/50" />
+              Rename
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              onClick={onDuplicate}
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-white/80 transition-colors outline-none data-highlighted:bg-white/8 data-highlighted:text-white"
+            >
+              <Copy className="size-3.5 text-white/50" />
+              Duplicate
+            </DropdownMenuItem>
+
+            <DropdownMenuSeparator className="my-1 h-px bg-white/10" />
+
+            <DropdownMenuItem
+              onClick={openNextTick(onDelete)}
+              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-red-400 transition-colors outline-none data-highlighted:bg-red-500/10 data-highlighted:text-red-300"
+            >
+              <Trash2 className="size-3.5" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenuPortal>
+      </DropdownMenu>
+    </div>
+  )
+}
 
 type SceneFooterProps = {
   name: string

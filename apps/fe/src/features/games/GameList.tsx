@@ -9,6 +9,7 @@ import {
 import { useGames } from "./hooks/useGames"
 import CreateGameDialog from "./components/CreateGameDialog"
 import { GameCardItem } from "./components/GameCardItem"
+import { CollectionView } from "@/components/ui/CollectionView"
 
 const FLOATING_BUTTON_SCROLL_THRESHOLD = 200
 
@@ -99,17 +100,13 @@ const GameGrid = ({ games, isLoading, isError, viewMode }: GameGridProps) => (
     {!isLoading && !isError && games.length === 0 && <GameEmptyState />}
 
     {!isLoading && !isError && games.length > 0 && (
-      <div
-        className={
-          viewMode === "grid"
-            ? "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-            : "flex flex-col gap-3"
-        }
-      >
-        {games.map((game) => (
-          <GameCardItem key={game.id} game={game} viewMode={viewMode} />
-        ))}
-      </div>
+      <CollectionView
+        items={games}
+        viewMode={viewMode}
+        keyExtractor={(game) => game.id}
+        renderGridItem={(game) => <GameCardItem game={game} viewMode="grid" />}
+        renderListItem={(game) => <GameCardItem game={game} viewMode="list" />}
+      />
     )}
   </>
 )
