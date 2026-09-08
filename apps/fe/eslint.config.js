@@ -20,4 +20,25 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // TanStack Router owns these files: every route module must export `Route`
+    // alongside its component, so fast refresh cannot be satisfied by moving it.
+    files: ['src/routes/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': [
+        'error',
+        { allowExportNames: ['Route'] },
+      ],
+    },
+  },
+  {
+    // shadcn convention: a component and its cva variants ship together.
+    files: ['src/components/ui/**/*.tsx'],
+    rules: {
+      'react-refresh/only-export-components': [
+        'error',
+        { allowExportNames: ['buttonVariants'] },
+      ],
+    },
+  },
 ])

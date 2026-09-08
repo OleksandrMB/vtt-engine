@@ -5,6 +5,6 @@ export const Route = createFileRoute("/campaigns/")({
   component: RouteComponent,
 })
 
-function RouteComponent() {
+export function RouteComponent() {
   return <GameList />
 }

@@ -5,7 +5,7 @@ export const Route = createFileRoute("/campaigns/$campId/scenes/")({
   component: ScenePage,
 })
 
-function ScenePage() {
+export function ScenePage() {
   const { campId } = Route.useParams()
 
   return <SceneList campId={campId} />

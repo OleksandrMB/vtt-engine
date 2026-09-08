@@ -1,4 +1,3 @@
-import { useRef } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -46,8 +45,6 @@ const CreateGameDialog = ({
   onOpenChange,
   isVisible = true,
 }: CreateGameDialogProps) => {
-  const dialogCloseRef = useRef<HTMLButtonElement>(null)
-
   const form = useForm<GameFormInput, unknown, GameFormOutput>({
     resolver: zodResolver(gameSchema),
     mode: "onSubmit",
@@ -67,7 +64,8 @@ const CreateGameDialog = ({
       imageUrl,
     })
 
-    dialogCloseRef.current?.click()
+    onOpenChange(false)
+    form.reset()
   }
 
   return (
@@ -149,7 +147,7 @@ const CreateGameDialog = ({
           <DialogFooter className="pt-6">
             <DialogClose
               render={
-                <Button type="button" variant="outline" ref={dialogCloseRef} />
+                <Button type="button" variant="outline" />
               }
             >
               Cancel

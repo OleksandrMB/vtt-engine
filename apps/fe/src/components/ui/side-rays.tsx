@@ -229,7 +229,9 @@ void main() {
         try {
           renderer.render({ scene: mesh })
           animationIdRef.current = requestAnimationFrame(loop)
-        } catch (e) {
+        } catch {
+          // the GL context can vanish mid-frame; stop the loop rather than
+          // rescheduling into a dead renderer
           return
         }
       }
@@ -251,7 +253,9 @@ void main() {
             const canvas = renderer.gl.canvas
             if (canvas && canvas.parentNode)
               canvas.parentNode.removeChild(canvas)
-          } catch (e) {}
+          } catch {
+            // teardown is best-effort: the context may already be gone
+          }
         }
         rendererRef.current = null
         uniformsRef.current = null
