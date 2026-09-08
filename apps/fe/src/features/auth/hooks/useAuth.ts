@@ -1,48 +1,42 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import type { z } from "zod"
-import type { signinSchema, signupSchema } from "@vtt/shared"
-import { fetchWithAuth } from "@/lib/api"
+import { z } from "zod"
+import { signinSchema, signupSchema, PublicUserSchema } from "@vtt/shared"
+import { fetchWithAuth, ApiError } from "@/lib/api"
 
-type User = {
-  id: string
-  email: string
-  userName: string
-}
+const AuthUserResponseSchema = z.object({ user: PublicUserSchema })
 
 export function useAuth() {
   const queryClient = useQueryClient()
 
-  const { data: user, isLoading: isUserLoading } = useQuery<User | null>({
+  const { data: user, isLoading: isUserLoading } = useQuery({
     queryKey: ["authUser"],
     queryFn: async () => {
       try {
-        const data = await fetchWithAuth<{ user: User }>("/api/auth/me")
+        const data = await fetchWithAuth("/api/auth/me", AuthUserResponseSchema)
         return data.user
       } catch (error) {
-        return null // If 401 Unauthorized
+        if (error instanceof ApiError && error.status === 401) return null
+        throw error
       }
     },
     retry: false,
-    staleTime: 1000 * 60 * 5, // 5 min
+    staleTime: 1000 * 60 * 5,
   })
 
-  // Sign In Mutation
   const signInMutation = useMutation({
     mutationFn: (credentials: z.infer<typeof signinSchema>) =>
-      fetchWithAuth<{ user: User }>("/api/auth/signin", {
+      fetchWithAuth("/api/auth/signin", AuthUserResponseSchema, {
         method: "POST",
         body: JSON.stringify(credentials),
       }),
     onSuccess: (data) => {
-      // Update the cache
       queryClient.setQueryData(["authUser"], data.user)
     },
   })
 
-  // Sign Up Mutation
   const signUpMutation = useMutation({
     mutationFn: (credentials: z.infer<typeof signupSchema>) =>
-      fetchWithAuth<{ user: User }>("/api/auth/signup", {
+      fetchWithAuth("/api/auth/signup", AuthUserResponseSchema, {
         method: "POST",
         body: JSON.stringify(credentials),
       }),
@@ -51,11 +45,12 @@ export function useAuth() {
     },
   })
 
-  // Sign Out Mutation
   const signOutMutation = useMutation({
-    mutationFn: () => fetchWithAuth("/api/auth/signout", { method: "POST" }),
+    mutationFn: () =>
+      fetchWithAuth("/api/auth/signout", z.object({ success: z.boolean() }), {
+        method: "POST",
+      }),
     onSuccess: () => {
-      // Clear the cache
       queryClient.setQueryData(["authUser"], null)
     },
   })
@@ -65,7 +60,8 @@ export function useAuth() {
     isAuthenticated: !!user,
     isLoading:
       isUserLoading || signInMutation.isPending || signUpMutation.isPending,
-    error: signInMutation.error || signUpMutation.error,
+    error:
+      signInMutation.error || signUpMutation.error || signOutMutation.error,
     signIn: signInMutation.mutateAsync,
     signUp: signUpMutation.mutateAsync,
     signOut: signOutMutation.mutateAsync,

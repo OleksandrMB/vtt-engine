@@ -23,7 +23,7 @@
     "@types/node": "^20.0.0",
     "@types/uuid": "^11.0.0",
     "@vtt/db": "workspace:*",
-    "@vtt/shared": "*",
+    "@vtt/shared": "workspace:*",
     "tsx": "^4.7.1",
     "typescript": "^5.4.0"
   }

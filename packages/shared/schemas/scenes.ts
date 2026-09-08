@@ -1,21 +1,19 @@
+import { createSelectSchema, createInsertSchema } from 'drizzle-zod';
 import { z } from 'zod';
+import { TokenSchema } from './tokens.js';
+import { scenes } from '@vtt/db/schema';
 import { PositionSchema } from './math.js';
 
-export const SceneSchema = z.object({
-  id: z.string().min(1),
-  gameId: z.string().min(1),
-  name: z.string().min(1),
-  backgroundUrl: z.url().or(z.literal('')).or(z.string()),
-  dimensions: z.object({ width: z.number(), height: z.number() }),
-  gridSize: z.number().min(10),
-  gridOffset: PositionSchema,
-  tokenIds: z.array(z.string()),
-});
+const DimensionsSchema = z.object({ width: z.number(), height: z.number() });
 
-export const CreateSceneSchema = SceneSchema.omit({
-  id: true,
-  tokenIds: true,
+export const SceneSchema = createSelectSchema(scenes).extend({
+  dimensions: DimensionsSchema,
+  gridOffset: PositionSchema,
 });
+export type Scene = z.infer<typeof SceneSchema>;
+
+export const CreateSceneSchema = createInsertSchema(scenes).omit({ id: true });
+export type CreateScenePayload = z.infer<typeof CreateSceneSchema>;
 
 export const SceneSummarySchema = SceneSchema.pick({
   id: true,
@@ -27,8 +25,17 @@ export const SceneSummarySchema = SceneSchema.pick({
 }).extend({
   tokenCount: z.number(),
 });
-
-export type CreateScenePayload = z.infer<typeof CreateSceneSchema>;
 export type SceneSummary = z.infer<typeof SceneSummarySchema>;
 
-export type Scene = z.infer<typeof SceneSchema>;
+export const SceneWithTokensSchema = SceneSchema.extend({
+  tokens: z.array(TokenSchema),
+});
+
+export type SceneWithTokens = z.infer<typeof SceneWithTokensSchema>;
+
+export const SceneActiveSchema = z.object({
+  scene: SceneWithTokensSchema,
+  isGM: z.boolean(),
+});
+
+export type SceneActive = z.infer<typeof SceneActiveSchema>;

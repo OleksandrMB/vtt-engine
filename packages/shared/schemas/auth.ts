@@ -1,4 +1,12 @@
+import { users } from '@vtt/db/schema';
+import { createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
+
+export const UserSchema = createSelectSchema(users);
+export const PublicUserSchema = UserSchema.omit({ passwordHash: true, createdAt: true });
+
+export type User = z.infer<typeof UserSchema>;
+export type PublicUser = z.infer<typeof PublicUserSchema>;
 
 export const signupSchema = z.object({
   email: z.email('Invalid email address'),
