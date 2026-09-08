@@ -106,6 +106,15 @@ export default function SignIn() {
         </CardContent>
 
         <CardFooter className="flex w-full flex-col gap-4 px-6 pt-4 pb-12 sm:items-center sm:justify-between sm:p-6 sm:pt-0">
+          {error && (
+            <p
+              role="alert"
+              className="w-full text-center text-sm text-destructive sm:text-left"
+            >
+              {error.message}
+            </p>
+          )}
+
           <Button
             disabled={isLoading}
             type="submit"

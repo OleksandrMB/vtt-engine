@@ -22,6 +22,10 @@ const SceneList = ({ campId }: { campId: string }) => {
 
   const { viewMode, setViewMode } = useViewMode("scenes-view-mode")
 
+  const filteredScenes = scenes.filter((s) =>
+    s.name.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
   useEffect(() => {
     const handleScroll = () =>
       setShowFloatingButton(window.scrollY > FLOATING_BUTTON_SCROLL_THRESHOLD)
@@ -38,7 +42,7 @@ const SceneList = ({ campId }: { campId: string }) => {
       </div>
       <SceneGrid
         viewMode={viewMode}
-        scenes={scenes}
+        scenes={filteredScenes}
         isLoading={isLoading}
         isError={isError}
       />

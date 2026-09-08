@@ -82,7 +82,7 @@ export const SceneToolbar = ({
         {/* Sort — icon-only on mobile, labeled on desktop */}
         <button
           className="flex items-center gap-2 rounded-xl border border-white/5 bg-white/4 p-2 text-sm font-medium text-white/80 transition-all hover:bg-white/8 hover:text-white md:px-4 md:py-2.5"
-          onClick={() => console.log("Open sort dropdown")}
+          onClick={() => onSort?.("last_played")}
         >
           <ArrowDownUp className="size-4 text-white/50" />
           <span className="hidden md:inline">Sort</span>
