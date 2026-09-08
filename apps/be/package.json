@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/server.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1078.0",
@@ -25,6 +27,8 @@
     "@vtt/db": "workspace:*",
     "@vtt/shared": "workspace:*",
     "tsx": "^4.7.1",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "vite": "^8.2.2",
+    "vitest": "^5.0.0"
   }
 }
