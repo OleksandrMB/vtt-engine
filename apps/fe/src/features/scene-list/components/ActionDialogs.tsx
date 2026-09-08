@@ -32,15 +32,22 @@ export const RenameDialog = ({
   initialValue,
   onRename,
 }: RenameDialogProps) => {
-  const [nameValue, setNameValue] = useState("")
+  const [nameValue, setNameValue] = useState(initialValue)
+  const [wasOpen, setWasOpen] = useState(open)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  // Reseed as the dialog opens. Doing this in an effect means rendering once
+  // with the stale name and then again with the fresh one; adjusting state
+  // during render lets React discard the first pass before it is committed.
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setNameValue(initialValue)
+  }
+
   useEffect(() => {
-    if (open) {
-      setNameValue(initialValue)
-      requestAnimationFrame(() => inputRef.current?.select())
-    }
-  }, [open, initialValue])
+    if (!open) return
+    requestAnimationFrame(() => inputRef.current?.select())
+  }, [open])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()

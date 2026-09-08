@@ -1,4 +1,4 @@
-import { useRef } from "react"
+import { useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
@@ -47,7 +47,7 @@ const CreateSceneDialog = ({
   campId,
   isVisible = true,
 }: CreateSceneDialogProps) => {
-  const dialogCloseRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
 
   const { createScene } = useScenes(campId)
   const { mutateAsync: uploadImage } = useUpload()
@@ -77,7 +77,8 @@ const CreateSceneDialog = ({
         gridOffset: { x: 0, y: 0 },
       })
 
-      dialogCloseRef.current?.click()
+      setOpen(false)
+      form.reset()
     } catch (error) {
       console.error("Upload pipeline failed:", error)
     }
@@ -85,7 +86,9 @@ const CreateSceneDialog = ({
 
   return (
     <Dialog
+      open={open}
       onOpenChange={(isOpen) => {
+        setOpen(isOpen)
         if (!isOpen) form.reset()
       }}
     >
@@ -181,7 +184,7 @@ const CreateSceneDialog = ({
           <DialogFooter className="pt-6">
             <DialogClose
               render={
-                <Button type="button" variant="outline" ref={dialogCloseRef} />
+                <Button type="button" variant="outline" />
               }
             >
               Cancel

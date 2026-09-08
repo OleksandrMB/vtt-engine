@@ -7,7 +7,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     component: RootComponent,
   }
 )
-function RootComponent() {
+export function RootComponent() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-slate-950 text-slate-50">
       <div className="pointer-events-none absolute inset-0 z-0">

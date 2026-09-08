@@ -5,6 +5,6 @@ export const Route = createFileRoute("/_guest/signup")({
   component: SignUpPage,
 })
 
-function SignUpPage() {
+export function SignUpPage() {
   return <SignUp />
 }
