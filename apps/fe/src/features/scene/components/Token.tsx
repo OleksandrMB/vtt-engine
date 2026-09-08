@@ -1,5 +1,8 @@
 import { useRef, type PointerEvent } from "react"
 import { useSceneStore } from "@/features/scene/store"
+import { patchTokenPosition } from "../api/tokens"
+
+const SEND_THROTTLE_MS = 40
 
 export function Token({ id }: { id: string }) {
   const token = useSceneStore((s) => s.tokens.find((t) => t.id === id))
@@ -9,10 +12,13 @@ export function Token({ id }: { id: string }) {
   const canControl = useSceneStore((s) =>
     token ? s.canControlToken(token) : false
   )
+  const sceneId = useSceneStore((s) => s.scene?.id)
   const updateTokenPosition = useSceneStore((s) => s.updateTokenPosition)
   const selectToken = useSceneStore((s) => s.selectToken)
   const selectedTokenId = useSceneStore((s) => s.selectedTokenId)
+  const sendTokenMove = useSceneStore((s) => s.sendTokenMove)
 
+  const lastSentRef = useRef(0)
   const dragStart = useRef<{
     pointerX: number
     pointerY: number
@@ -54,13 +60,30 @@ export function Token({ id }: { id: string }) {
       nextX = snap(nextX)
       nextY = snap(nextY)
     }
+
     updateTokenPosition(id, { x: nextX, y: nextY })
+
+    const now = performance.now()
+    if (now - lastSentRef.current >= SEND_THROTTLE_MS) {
+      lastSentRef.current = now
+      sendTokenMove?.(id, nextX, nextY)
+    }
   }
 
   const handlePointerUp = (e: PointerEvent) => {
+    if (dragStart.current) {
+      sendTokenMove?.(id, token.x, token.y)
+
+      if (sceneId) {
+        patchTokenPosition(sceneId, id, { x: token.x, y: token.y }).catch(
+          (err) => {
+            console.error("Failed to persist token position:", err)
+          }
+        )
+      }
+    }
     dragStart.current = null
     e.currentTarget.releasePointerCapture(e.pointerId)
-    // TODO: persist final position to the server here (see note below)
   }
 
   return (

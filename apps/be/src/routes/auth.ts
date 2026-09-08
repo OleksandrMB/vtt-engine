@@ -1,7 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { signinSchema, signupSchema } from '@vtt/shared';
 import { createSessionExpiry, hashPassword, verifyPassword } from '../lib/auth.js';
 import { db, eq, sessions, users } from '@vtt/db';
+import { signinSchema, signupSchema } from '@vtt/shared';
 
 // Defined once and reused for every Set-Cookie call
 const COOKIE_OPTIONS = {

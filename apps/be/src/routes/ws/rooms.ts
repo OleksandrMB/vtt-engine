@@ -19,12 +19,10 @@ export function leaveRoom(sceneId: string, client: ConnectedClient) {
   if (!room) return;
   room.delete(client);
   if (room.size === 0) {
-    rooms.delete(sceneId); // don't leak empty Sets forever
+    rooms.delete(sceneId);
   }
 }
 
-// remove a client from every room it might be in — used on disconnect,
-// since we may not reliably know which single room it was in
 export function leaveAllRooms(client: ConnectedClient) {
   for (const [sceneId, room] of rooms) {
     if (room.has(client)) {

@@ -21,6 +21,9 @@ interface SceneStore {
   selectedTokenId: string | null
   currentUserId: string | null
   isGM: boolean
+  sendTokenMove: ((tokenId: string, x: number, y: number) => void) | null
+  setSendTokenMove: (fn: SceneStore["sendTokenMove"]) => void
+  applyAuthoritativeTokenUpdate: (token: Token) => void
 
   initializeScene: (params: {
     scene: SceneWithTokens
@@ -30,6 +33,12 @@ interface SceneStore {
   }) => void
 
   resetScene: () => void
+
+  resyncScene: (params: {
+    scene: SceneWithTokens
+    currentUserId: string
+    isGM: boolean
+  }) => void
 
   updateSettings: <K extends keyof SceneSettings>(
     key: K,
@@ -54,8 +63,16 @@ const initialState = {
   isGM: false,
 }
 
+const toTime = (value: Date | string | null | undefined): number | null => {
+  if (!value) return null
+  const time = value instanceof Date ? value.getTime() : Date.parse(value)
+  return Number.isNaN(time) ? null : time
+}
+
 const storeSetup: StateCreator<SceneStore> = (set, get) => ({
   ...initialState,
+  sendTokenMove: null,
+  setSendTokenMove: (fn) => set({ sendTokenMove: fn }),
 
   initializeScene: ({ scene, currentUserId, settings, isGM }) => {
     const { tokens, ...sceneData } = scene
@@ -72,6 +89,19 @@ const storeSetup: StateCreator<SceneStore> = (set, get) => ({
   },
 
   resetScene: () => set({ ...initialState }),
+
+  resyncScene: ({
+    scene,
+    currentUserId,
+    isGM,
+  }: {
+    scene: SceneWithTokens
+    currentUserId: string
+    isGM: boolean
+  }) => {
+    const { tokens, ...sceneData } = scene
+    set({ scene: sceneData as Scene, tokens, isGM, currentUserId })
+  },
 
   updateSettings: (key, value) =>
     set((state) => ({ settings: { ...state.settings, [key]: value } })),
@@ -95,6 +125,22 @@ const storeSetup: StateCreator<SceneStore> = (set, get) => ({
     if (!currentUserId) return false
     return isGM || token.controlledBy === currentUserId
   },
+
+  applyAuthoritativeTokenUpdate: (incoming) =>
+    set((state) => ({
+      tokens: state.tokens.map((token) => {
+        if (token.id !== incoming.id) return token
+
+        // WS payloads arrive as raw JSON, so updatedAt may be a string here
+        // while the store holds a Date. Normalise both before comparing.
+        const incomingAt = toTime(incoming.updatedAt)
+        const currentAt = toTime(token.updatedAt)
+        if (incomingAt !== null && currentAt !== null && incomingAt <= currentAt)
+          return token
+
+        return { ...incoming, updatedAt: new Date(incoming.updatedAt) }
+      }),
+    })),
 })
 
 export const useSceneStore = create<SceneStore>()(storeSetup)

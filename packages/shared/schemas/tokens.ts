@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 export const TokenSchema = createSelectSchema(tokens).extend({
   meta: z.record(z.string(), z.unknown()),
+  updatedAt: z.coerce.date(),
 });
 export type Token = z.infer<typeof TokenSchema>;
 

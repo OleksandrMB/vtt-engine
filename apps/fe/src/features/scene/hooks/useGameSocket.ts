@@ -1,8 +1,7 @@
-// apps/fe/src/features/scene/ws/useGameSocket.ts
 import { useEffect, useRef, useState } from "react"
+import { useSceneStore } from "@/features/scene/store"
 import { GameSocket, type ConnectionState } from "../ws/connect"
-
-type IncomingMessage = { type: "ping"; payload?: unknown; senderId: string }
+import type { ServerToClient } from "@vtt/shared/types"
 
 export function useGameSocket(sceneId: string | null) {
   const socketRef = useRef<GameSocket | null>(null)
@@ -14,16 +13,31 @@ export function useGameSocket(sceneId: string | null) {
     socketRef.current = socket
 
     const unsubscribeState = socket.onStateChange(setConnectionState)
+
     const unsubscribeMessage = socket.onMessage((event) => {
-      let message: IncomingMessage
+      let message: ServerToClient
       try {
         message = JSON.parse(event.data)
       } catch {
         console.error("received malformed WS message", event.data)
         return
       }
-      // step 3: just log it, nothing else
-      console.log("WS message received:", message)
+
+      if (message.type === "token" && message.action === "move") {
+        useSceneStore.getState().updateTokenPosition(message.tokenId, {
+          x: message.x,
+          y: message.y,
+        })
+        return
+      }
+
+      if (message.type === "token" && message.action === "updated") {
+        useSceneStore.getState().applyAuthoritativeTokenUpdate(message.token)
+        return
+      }
+
+      // token:created / token:deleted / presence / user —
+      // not handled yet, that's step 5 (updated) and step 7 (presence/user)
     })
 
     socket.connect()
@@ -33,19 +47,31 @@ export function useGameSocket(sceneId: string | null) {
       unsubscribeMessage()
       socket.close()
       socketRef.current = null
+      useSceneStore.getState().setSendTokenMove(null)
     }
   }, [])
 
   useEffect(() => {
     if (!sceneId || connectionState !== "connected") return
     socketRef.current?.send({ type: "scene", action: "join", sceneId })
+
+    useSceneStore.getState().setSendTokenMove((tokenId, x, y) => {
+      socketRef.current?.send({
+        type: "token",
+        action: "move",
+        sceneId,
+        tokenId,
+        x,
+        y,
+      })
+    })
+
+    return () => {
+      socketRef.current?.send({ type: "scene", action: "leave", sceneId })
+    }
   }, [sceneId, connectionState])
 
-  const sendPing = (payload?: unknown) => {
-    socketRef.current?.send({ type: "ping", payload })
-  }
-
-  return { connectionState, sendPing }
+  return { connectionState }
 }
 
 function wsBaseUrl() {

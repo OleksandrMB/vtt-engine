@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import z from 'zod';
 import { and, db, eq, gameMembers, scenes as scenesDb, tokens } from '@vtt/db';
 import { CreateTokenSchema, UpdateTokenSchema } from '@vtt/shared';
+import { broadcastToRoom } from './ws/rooms.js';
 
 export default async function tokenRoutes(fastify: FastifyInstance) {
   fastify.register(async (protectedRoutes) => {
@@ -115,6 +116,14 @@ export default async function tokenRoutes(fastify: FastifyInstance) {
           .set({ ...bodyResult.data, updatedAt: new Date() })
           .where(eq(tokens.id, tokenId))
           .returning();
+
+        broadcastToRoom(sceneId, {
+          type: 'token',
+          action: 'updated',
+          sceneId,
+          token: updated,
+          ts: Date.now(),
+        });
 
         return { success: true, token: updated };
       } catch (dbError) {

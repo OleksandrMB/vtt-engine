@@ -1,4 +1,3 @@
-// apps/fe/src/features/scene/ws/connection.ts
 export type ConnectionState =
   | "idle"
   | "connecting"
@@ -50,9 +49,7 @@ export class GameSocket {
       setTimeout(() => this.connect(), RECONNECT_DELAY_MS)
     }
 
-    this.socket.onerror = () => {
-      // onclose will fire right after; let that path own reconnect logic
-    }
+    this.socket.onerror = () => {}
   }
 
   send(message: unknown) {

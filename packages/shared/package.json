@@ -5,7 +5,9 @@
   "main": "./schemas/index.ts",
   "types": "./schemas/index.ts",
   "exports": {
-    ".": "./schemas/index.ts"
+    ".": "./schemas/index.ts",
+    "./schemas": "./schemas/index.ts",
+    "./types": "./types/index.ts"
   },
   "packageManager": "yarn@4.16.0",
   "dependencies": {
