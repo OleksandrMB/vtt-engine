@@ -27,14 +27,30 @@ yarn workspace @vtt/db db:seed
 
 Requires a `.env` at the repo root (gitignored, no example file committed). Required: `DATABASE_URL` and `S3_ACCESS_KEY` / `S3_SECRET_KEY` / `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET_NAME` for uploads. Optional, with fallbacks in `server.ts`: `COOKIE_SECRET` (defaults to `'change-me-in-production'`) and `CLIENT_ORIGIN` (defaults to the Vite dev origin). The backend loads the file explicitly via `tsx watch --env-file=../../.env`, so it must be at the root, not in `apps/be`.
 
-### Typechecking gotchas
+### Typechecking
 
-- **`yarn check-types` at the root is a no-op.** It runs `turbo run check-types`, but no package defines that script, so it reports "0 total" and exits 0. It is not a check.
-- **`apps/fe`'s `typecheck` script is also a no-op.** `apps/fe/tsconfig.json` is a solution-style config (`"files": []` plus project references), so `tsc --noEmit` against it checks zero files and exits 0.
-- To actually typecheck the frontend, run `npx tsc -b` from `apps/fe`, or just `yarn build`. `tsconfig.app.json` sets `noUnusedLocals` and `noUnusedParameters`, so the build is meaningfully stricter than any `-p tsconfig.json` invocation.
-- `yarn lint` only covers `apps/fe` — it is the only package with a `lint` script. ESLint must be run from `apps/fe` (its flat config lives there).
+```bash
+yarn check-types              # tsc -b for fe, tsc --noEmit for be
+```
 
-There is currently no test runner in the repo.
+Frontend typechecking must go through `tsc -b`, never `tsc --noEmit -p tsconfig.json`. `apps/fe/tsconfig.json` is solution-style (`"files": []` plus project references), so pointing `tsc` at it directly checks **zero files and exits 0** — a green result that means nothing. `tsconfig.app.json` sets `noUnusedLocals` and `noUnusedParameters`, so a real check is stricter than it may look. Both `check-types` and `typecheck` in `apps/fe` run `tsc -b`; don't "simplify" either back to `--noEmit`.
+
+(This bit the repo before: `turbo run check-types` had no script to run in any package and reported success over zero work, which let the build drift red unnoticed.)
+
+`yarn lint` only covers `apps/fe` — it is the only package with a `lint` script, and ESLint must be run from that directory since its flat config lives there. It is not currently clean: the remaining errors are mostly `react-refresh/only-export-components` in TanStack Router route files, which must export `Route` alongside their component.
+
+### Tests
+
+```bash
+yarn test                        # vitest across fe and be
+yarn workspace @repo/be test     # one package
+cd apps/be && npx vitest run src/routes/ws/rooms.test.ts   # one file
+cd apps/be && npx vitest --watch
+```
+
+Vitest, no DOM environment — the suites cover pure store logic and the WebSocket layer rather than rendered components. `apps/be/vitest.config.ts` scopes collection to `src/`, because `yarn build` emits to `dist/` and a stale compiled test would otherwise be collected alongside its source and run twice.
+
+`scene-socket.test.ts` mocks `@vtt/db` (via `vi.hoisted`, since `vi.mock` is hoisted above imports) and drives a real Fastify + `ws` round trip. It is the guard on the authorization rules described below — if you change join or move handling, those tests should fail when the checks are removed.
 
 ## Architecture
 
